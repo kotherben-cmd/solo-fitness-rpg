@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { RANKS, MIN_LEVEL } from '../../src/game/dungeons';
 import { SystemWindow } from '../../src/components/SystemWindow';
 import { SystemButton } from '../../src/components/SystemButton';
 import { Field } from '../../src/components/Field';
@@ -15,7 +16,18 @@ type Friendship = { id: number; requester: string; addressee: string; status: st
 const sortBoard = (a: Pub, b: Pub) => b.level - a.level || b.xp - a.xp;
 
 export default function Friends() {
-  const { session } = useSession();
+  const { session, profile } = useSession();
+  const router = useRouter();
+  const [searching, setSearching] = useState<string | null>(null);
+  const matchmake = async (rank: string) => {
+    setSearching(rank);
+    setMsg(null);
+    const { data, error } = await supabase.rpc('match_party', { p_rank: rank });
+    setSearching(null);
+    if (error) return setMsg(error.message);
+    const d = data as { id: string; gate_id: string };
+    router.push({ pathname: '/dungeon', params: { id: d.gate_id, party: d.id } });
+  };
   const uid = session?.user.id ?? '';
   const [name, setName] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
@@ -67,6 +79,16 @@ export default function Friends() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }} keyboardShouldPersistTaps="handled">
+        <SystemWindow title="Riss-Raid mit Fremden">
+          <Text style={{ color: colors.textDim, fontSize: 13, marginBottom: 8 }}>Tritt der Warteschlange deines Rangs bei. Du landest in einer Lobby mit bis zu 4 Spielern, kämpfst live zusammen und teilst dir den Bonus.</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {RANKS.map((r) => (
+              <View key={r} style={{ width: '30%' }}>
+                <SystemButton label={searching === r ? '...' : `Rang ${r}`} disabled={!!searching || (profile?.level ?? 1) < MIN_LEVEL[r]} onPress={() => matchmake(r)} />
+              </View>
+            ))}
+          </View>
+        </SystemWindow>
         <SystemWindow title="Freund hinzufügen">
           <Field label="Spielername" value={name} onChangeText={setName} />
           <SystemButton label="Anfrage senden" onPress={sendRequest} disabled={name.trim().length < 3} />

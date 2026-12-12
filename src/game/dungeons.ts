@@ -72,7 +72,21 @@ export function gateForCell(ix: number, iy: number): Gate | null {
   };
 }
 
+/** Energy cost per gate rank (mirrors the server). */
+export const ENERGY_COST: Record<Rank, number> = { E: 1, D: 1, C: 2, B: 2, A: 3, S: 4 };
+export const MAX_ENERGY = 5;
+export const isRift = (id: string) => id.startsWith('rift:');
+
+/** Virtual "rift" gate for matchmaking: no GPS needed, fixed rank. */
+export function riftGate(rank: Rank): Gate {
+  return { id: `rift:${rank}`, lat: 0, lng: 0, rank, name: `Riss-Raid Rang ${rank}`, requirements: REQUIREMENTS[rank], xp: XP[rank] };
+}
+
 export function gateById(id: string): Gate | null {
+  if (isRift(id)) {
+    const r = id.slice(5) as Rank;
+    return RANKS.includes(r) ? riftGate(r) : null;
+  }
   const [ix, iy] = id.split(':').map(Number);
   if (!Number.isInteger(ix) || !Number.isInteger(iy)) return null;
   return gateForCell(ix, iy);
