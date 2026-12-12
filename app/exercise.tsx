@@ -99,7 +99,7 @@ export default function Exercise() {
   if (!exercise) return null;
   if (!perm?.granted) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg, padding: 16, justifyContent: 'center' }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent', padding: 16, justifyContent: 'center' }}>
         <SystemWindow title="Kamera">
           <Text style={{ color: colors.text, marginBottom: 12 }}>
             Für die Technik-Prüfung braucht die App die Frontkamera. Das Video wird nur auf deinem Handy ausgewertet und nie gespeichert oder hochgeladen.
@@ -111,7 +111,7 @@ export default function Exercise() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
       <View style={{ flex: 1 }}>
         {!finished && (
           <WebView

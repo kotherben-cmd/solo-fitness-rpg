@@ -48,7 +48,7 @@ export default function WorldMap() {
 
   if (denied) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg, padding: 16 }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent', padding: 16 }}>
         <SystemWindow title="Weltkarte">
           <Text style={{ color: colors.text }}>Ohne Standortfreigabe zeigt das System dir keine Dungeon-Tore. Erlaube den Standort in den Handy-Einstellungen.</Text>
         </SystemWindow>
@@ -57,7 +57,7 @@ export default function WorldMap() {
   }
   if (mapsError) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg, padding: 16 }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent', padding: 16 }}>
         <SystemWindow title="Weltkarte">
           <Text style={{ color: colors.danger }}>Karte nicht verfügbar: {mapsError}</Text>
         </SystemWindow>
@@ -66,7 +66,7 @@ export default function WorldMap() {
   }
   if (!pos || !maps) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg, padding: 16 }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent', padding: 16 }}>
         <Text style={{ color: colors.textDim }}>Suche deinen Standort ...</Text>
       </SafeAreaView>
     );

@@ -42,6 +42,8 @@ type Ctx = {
   effective: Record<StatKey, number>;
   kcalToday: number;
   penaltyToday: number;
+  /** consecutive days with at least one finished quest */
+  streak: number;
   refresh: () => Promise<void>;
   createProfile: (p: { username: string; height_cm: number; birth_year: number; weight_kg: number }) => Promise<string | null>;
   completeQuest: (q: QuestDef, amount?: number, techniqueScore?: number) => Promise<string | null>;
@@ -67,6 +69,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Item[]>([]);
   const [kcalToday, setKcal] = useState(0);
   const [penaltyToday, setPenalty] = useState(0);
+  const [streak, setStreak] = useState(0);
   const { notify } = useNotices();
   const notifyRef = useRef(notify);
   notifyRef.current = notify;
@@ -97,6 +100,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const todays = (logs ?? []) as { quest_type: string; calories_kcal: number | null }[];
     setCompleted(new Set(todays.map((l) => l.quest_type)));
     setKcal(todays.reduce((a, l) => a + (l.calories_kcal ?? 0), 0));
+
+    const since = new Date(today.getTime() - 60 * 86400000).toISOString();
+    const { data: hist } = await supabase.from('quest_logs').select('completed_at').eq('user_id', uid).gte('completed_at', since);
+    const local = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    const days = new Set(((hist ?? []) as { completed_at: string }[]).map((l) => local(new Date(l.completed_at))));
+    let cursor = new Date(today);
+    if (!days.has(local(cursor))) cursor = new Date(cursor.getTime() - 86400000);
+    let run = 0;
+    while (days.has(local(cursor))) {
+      run += 1;
+      cursor = new Date(cursor.getTime() - 86400000);
+    }
+    setStreak(run);
 
     // Penalty Zone is evaluated on the server (once per day, 20% XP when yesterday had no quest).
     const { data: lost } = await supabase.rpc('daily_check', { p_today_start: today.toISOString(), p_today: dayKey(new Date(today.getTime() - today.getTimezoneOffset() * 60000)) });
@@ -154,6 +170,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       effective,
       kcalToday,
       penaltyToday,
+      streak,
       refresh: async () => {
         await load(session);
       },
@@ -231,7 +248,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         return null;
       },
     };
-  }, [ready, session, profile, completedToday, weights, items, kcalToday, penaltyToday, load]);
+  }, [ready, session, profile, completedToday, weights, items, kcalToday, penaltyToday, streak, load]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

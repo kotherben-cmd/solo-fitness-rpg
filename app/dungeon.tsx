@@ -119,7 +119,7 @@ export default function Dungeon() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }} keyboardShouldPersistTaps="handled">
         <SystemWindow title={`${gate.rank}-Rang Dungeon`}>
           <Text style={{ color: colors.text, fontSize: 20, fontWeight: '800' }}>{gate.name}</Text>

@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { SessionProvider, useSession } from '../src/state/session';
+import { Backdrop } from '../src/components/Backdrop';
 import { NoticeProvider } from '../src/state/notices';
 import { useFonts, Orbitron_500Medium, Orbitron_700Bold } from '@expo-google-fonts/orbitron';
 import { Rajdhani_600SemiBold } from '@expo-google-fonts/rajdhani';
@@ -43,7 +44,7 @@ function Guard() {
       </View>
     );
   }
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />;
+  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }} />;
 }
 
 export default function RootLayout() {
@@ -53,6 +54,7 @@ export default function RootLayout() {
     <NoticeProvider>
       <SessionProvider>
         <StatusBar style="light" />
+        <Backdrop />
         <Guard />
       </SessionProvider>
     </NoticeProvider>

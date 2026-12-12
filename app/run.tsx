@@ -60,7 +60,7 @@ export default function Run() {
   }, [km, quest, completeQuest]);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg, padding: 16, gap: 16 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent', padding: 16, gap: 16 }}>
       <SystemWindow title="Lauf-Quest">
         <Text style={{ color: colors.text, fontSize: 28, fontWeight: '800' }}>{km.toFixed(2)} km</Text>
         <Text style={{ color: colors.textDim, marginBottom: 8 }}>

@@ -35,7 +35,7 @@ export default function Privacy() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
         <SystemWindow title="Datenschutz">
           {PRIVACY_TEXT.map((t) => (

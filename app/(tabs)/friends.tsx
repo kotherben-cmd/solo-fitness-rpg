@@ -65,7 +65,7 @@ export default function Friends() {
   const board = [people[uid], ...friends.map(other)].filter(Boolean).sort(sortBoard);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }} keyboardShouldPersistTaps="handled">
         <SystemWindow title="Freund hinzufügen">
           <Field label="Spielername" value={name} onChangeText={setName} />

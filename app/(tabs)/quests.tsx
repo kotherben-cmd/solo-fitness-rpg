@@ -44,7 +44,7 @@ export default function Quests() {
   const stepKcal = steps ? caloriesForSteps(steps, weightKg) : 0;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
         <SystemWindow title="Tägliche Quest: Training zur Stärke">
           <Text style={{ color: colors.accent, fontWeight: '800', textAlign: 'center', fontSize: 16 }}>

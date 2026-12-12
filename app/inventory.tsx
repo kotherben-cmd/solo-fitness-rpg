@@ -11,7 +11,7 @@ export default function Inventory() {
   const router = useRouter();
   const { items, equip } = useSession();
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
         <SystemWindow title={`Inventar (${items.length})`}>
           {items.length === 0 ? <Text style={{ color: colors.textDim }}>Noch keine Items. Schließe Dungeons auf der Karte ab.</Text> : null}

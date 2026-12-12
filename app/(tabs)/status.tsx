@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import Svg, { Polygon, Text as SvgText } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { SystemWindow } from '../../src/components/SystemWindow';
 import { SystemButton } from '../../src/components/SystemButton';
 import { StatBar } from '../../src/components/StatBar';
-import { colors } from '../../src/theme/colors';
+import { colors, fonts } from '../../src/theme/colors';
 import { useSession } from '../../src/state/session';
 import { xpForNextLevel, Rank } from '../../src/game/levels';
 import { DAILY_QUESTS } from '../../src/game/quests';
@@ -21,7 +22,7 @@ const STATS: [StatKey, string][] = [
 
 export default function Status() {
   const router = useRouter();
-  const { profile, effective, items, kcalToday, penaltyToday, completedToday, spendPoint } = useSession();
+  const { profile, effective, items, kcalToday, penaltyToday, completedToday, spendPoint, streak } = useSession();
   const [err, setErr] = useState<string | null>(null);
   if (!profile) return null;
   const need = xpForNextLevel(profile.level);
@@ -30,7 +31,7 @@ export default function Status() {
   const bonus = (k: StatKey) => effective[k] - profile[k];
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
         {penaltyToday > 0 ? (
           <SystemWindow title="[ Strafzone ]">
@@ -38,12 +39,25 @@ export default function Status() {
           </SystemWindow>
         ) : null}
         <SystemWindow title="Status-Fenster">
-          <Text style={{ color: colors.textDim, fontSize: 12 }}>NAME: {profile.username.toUpperCase()}</Text>
-          <Text style={{ color: colors.textDim, fontSize: 12 }}>TITEL: {titleFor(profile.level).toUpperCase()}</Text>
-          <Text style={{ color: colors.textDim, fontSize: 12, marginBottom: 12 }}>JOB: {jobFor(profile.level).toUpperCase()}</Text>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 }}>
-            <Text style={{ color: colors.text, fontSize: 22, fontWeight: '800' }}>Level {profile.level}</Text>
-            <Text style={{ color: colors.rank[profile.rank as Rank], fontSize: 22, fontWeight: '800' }}>Rang {profile.rank}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 14 }}>
+            <Svg width={84} height={92} viewBox="0 0 84 92">
+              <Polygon points="42,3 78,23 78,69 42,89 6,69 6,23" fill="rgba(47,208,255,0.10)" stroke={colors.border} strokeWidth={2} strokeLinejoin="round" />
+              <Polygon points="42,19 64,31 64,61 42,73 20,61 20,31" fill="none" stroke={colors.violet} strokeWidth={1.6} strokeLinejoin="round" />
+              <SvgText x="42" y="53" textAnchor="middle" fontSize="22" fontWeight="bold" fill={colors.accent}>{profile.level}</SvgText>
+            </Svg>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: colors.textDim, fontSize: 13, fontFamily: fonts.body }}>NAME: {profile.username.toUpperCase()}</Text>
+              <Text style={{ color: colors.textDim, fontSize: 13, fontFamily: fonts.body }}>TITEL: {titleFor(profile.level).toUpperCase()}</Text>
+              <Text style={{ color: colors.textDim, fontSize: 13, fontFamily: fonts.body }}>JOB: {jobFor(profile.level).toUpperCase()}</Text>
+              <Text style={{ color: colors.gold, fontSize: 13, fontFamily: fonts.body, marginTop: 2 }}>SERIE: {streak} {streak === 1 ? 'TAG' : 'TAGE'}</Text>
+            </View>
+          </View>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 14 }}>
+            {(['E', 'D', 'C', 'B', 'A', 'S'] as Rank[]).map((r) => (
+              <View key={r} style={{ width: 40, paddingVertical: 4, alignItems: 'center', borderWidth: 1.5, borderColor: r === profile.rank ? colors.rank[r] : colors.borderDim, backgroundColor: r === profile.rank ? 'rgba(47,208,255,0.12)' : 'transparent' }}>
+                <Text style={{ color: r === profile.rank ? colors.rank[r] : colors.textDim, fontFamily: fonts.display, fontSize: 13 }}>{r}</Text>
+              </View>
+            ))}
           </View>
           <StatBar label={`LEBEN ${v.hp}/${v.hpMax}`} value={v.hp} max={v.hpMax} color={colors.accent} />
           <StatBar label={`ENERGIE ${v.mp}/${v.mpMax}`} value={v.mp} max={v.mpMax} color={colors.violet} />

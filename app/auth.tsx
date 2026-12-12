@@ -27,7 +27,7 @@ export default function Auth() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg, padding: 16, justifyContent: 'center' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent', padding: 16, justifyContent: 'center' }}>
       <SystemWindow title={mode === 'in' ? 'Anmeldung' : 'Spieler registrieren'}>
         <Field label="E-Mail" value={email} onChangeText={setEmail} keyboardType="email-address" />
         <Field label="Passwort" value={password} onChangeText={setPassword} secureTextEntry />

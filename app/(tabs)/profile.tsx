@@ -45,7 +45,7 @@ export default function Profile() {
     ]);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }} keyboardShouldPersistTaps="handled">
         <SystemWindow title="Körperdaten">
           <Text style={{ color: colors.text }}>Bei Installation: {start} kg</Text>
