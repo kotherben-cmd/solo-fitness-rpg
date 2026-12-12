@@ -3,7 +3,7 @@
 ## Vor dem Store
 - [ ] Eigene App-Icons, Splash und Store-Grafiken (keine Solo-Leveling-Assets, Namen sind original)
 - [ ] `ios.bundleIdentifier` / `android.package` in `app.json` auf eure Domain anpassen
-- [ ] Anti-Cheat: Quest-/XP-/Loot-Vergabe in Supabase Edge Functions verschieben
+- [x] Anti-Cheat: Quest-/XP-/Loot-Vergabe läuft über SQL-Funktionen (0003)
 - [ ] Datenschutzerklärung als Webseite veröffentlichen (Text-Vorlage: `app/privacy.tsx`), Impressum
 - [ ] Supabase: E-Mail-Bestätigung aktivieren, SMTP-Absender einrichten, Backups prüfen, Region EU
 - [ ] Google Maps API Key (Android) als EAS-Secret `GOOGLE_MAPS_API_KEY`

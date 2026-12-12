@@ -22,7 +22,7 @@ GOOGLE_MAPS_API_KEY=... eas build --profile development --platform android
 
 ## Datenbank
 
-`supabase/migrations/0001_init.sql` und `0002_world_social.sql` im Supabase SQL-Editor ausführen (beide sind auf dem Projekt bereits eingespielt).
+`supabase/migrations/0001_init.sql`, `0002_world_social.sql` und `0003_server_authority.sql` im Supabase SQL-Editor ausführen (alle drei sind auf dem Projekt bereits eingespielt).
 In Supabase unter Authentication → Providers → Email "Confirm email" ausschalten, wenn du schnell testen willst.
 
 ## Wie es funktioniert
@@ -42,7 +42,7 @@ In Supabase unter Authentication → Providers → Email "Confirm email" ausscha
 ## Bekannte Grenzen (ehrlich)
 
 - Pose-Erkennung und Schrittzähler sind ohne echtes Gerät nicht getestet. Die Winkel-Logik ist durch Unit-Tests abgedeckt, die Kamera-Schicht muss auf dem Handy abgenommen werden. Schwellwerte in `repCounter.ts` ggf. anpassen.
-- XP, Loot und Quest-Abschluss werden aktuell vom Client geschrieben. Vor einem öffentlichen Release gehören sie in Supabase Edge Functions (Anti-Cheat).
+- Anti-Cheat: XP, Level, Quests, Dungeon-Belohnungen und Loot werden nur von SQL-Funktionen auf dem Server vergeben (`0003`), Clients dürfen diese Tabellen nicht mehr direkt schreiben. Offen bleibt, dass ein manipulierter Client einen falschen Technik-Score oder Tor-Rang melden könnte.
 - Hintergrund-GPS-Läufe laufen nur bei geöffnetem Bildschirm.
 - Raid-Fortschritt wird alle 4 Sekunden abgefragt (kein Realtime).
 

@@ -12,7 +12,7 @@ import { supabase } from '../src/lib/supabase';
 import { useSession } from '../src/state/session';
 import { DUNGEON_RESULT } from '../src/state/dungeonBridge';
 import { distanceM, ENTER_RADIUS_M, gateById, MIN_LEVEL } from '../src/game/dungeons';
-import { RARITY_COLOR, RARITY_LABEL, rollItem, ItemDraft } from '../src/game/loot';
+import { RARITY_COLOR, RARITY_LABEL, ItemDraft } from '../src/game/loot';
 import { IGNORE_DISTANCE_KEY } from '../src/lib/settings';
 
 const TITLE = { pushup: 'Liegestütze', squat: 'Kniebeugen', situp: 'Sit-ups' } as const;
@@ -22,7 +22,7 @@ export default function Dungeon() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const gate = id ? gateById(id) : null;
-  const { profile, session, grantXp, grantLoot, completedToday } = useSession();
+  const { profile, session, claimDungeon, completedToday } = useSession();
   const [done, setDone] = useState<Record<string, number>>({});
   const [dist, setDist] = useState<number | null>(null);
   const [ignoreDistance, setIgnoreDistance] = useState(false);
@@ -108,18 +108,13 @@ export default function Dungeon() {
   const claim = async () => {
     if (claimed.current) return;
     claimed.current = true;
-    const { error } = await supabase.from('dungeon_runs').insert({ user_id: session.user.id, gate_id: gate.id, gate_rank: gate.rank, avg_score: avgScore, party_size: partySize });
-    if (error) {
+    const res = await claimDungeon(gate.id, gate.rank, avgScore, party?.id ?? null);
+    if (res.error || !res.drop) {
       claimed.current = false;
-      return setMsg(error.message);
+      return setMsg(res.error ?? 'Fehler beim Abschließen');
     }
-    if (party) await supabase.from('raid_members').update({ done: true }).eq('party_id', party.id).eq('user_id', session.user.id);
-    const bonusXp = Math.round(gate.xp * (1 + (partySize - 1) * 0.25) * (0.7 + avgScore / 333));
-    await grantXp(bonusXp);
-    const drop = rollItem(gate.rank, Math.random, partySize);
-    await grantLoot(drop);
-    setLoot(drop);
-    setMsg(`Dungeon abgeschlossen! +${bonusXp} XP`);
+    setLoot(res.drop);
+    setMsg(`Dungeon abgeschlossen! +${res.drop.xp} XP`);
     setAlreadyCleared(true);
   };
 

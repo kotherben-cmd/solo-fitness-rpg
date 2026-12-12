@@ -1,10 +1,9 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
-import { applyXp } from '../game/levels';
 import { DAILY_QUESTS, startOfToday, QuestDef, StatKey } from '../game/quests';
 import { equipmentBonus, Item, ItemDraft } from '../game/loot';
-import { caloriesForReps, caloriesForRun } from '../engine/calories';
+import { caloriesForReps, caloriesForRun, caloriesForSteps } from '../engine/calories';
 import type { ExerciseId } from '../engine/types';
 
 export type Profile = {
@@ -44,8 +43,7 @@ type Ctx = {
   createProfile: (p: { username: string; height_cm: number; birth_year: number; weight_kg: number }) => Promise<string | null>;
   completeQuest: (q: QuestDef, amount?: number, techniqueScore?: number) => Promise<string | null>;
   addWeight: (kg: number) => Promise<string | null>;
-  grantXp: (xp: number) => Promise<string | null>;
-  grantLoot: (drop: ItemDraft) => Promise<string | null>;
+  claimDungeon: (gateId: string, rank: string, score: number, partyId: string | null) => Promise<{ error?: string; drop?: ItemDraft & { xp: number } }>;
   equip: (item: Item) => Promise<string | null>;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<string | null>;
@@ -53,6 +51,7 @@ type Ctx = {
 
 const SessionContext = createContext<Ctx | null>(null);
 
+/** yyyy-mm-dd of the given date (pass a date already shifted to local time). */
 const dayKey = (d: Date) => d.toISOString().slice(0, 10);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
@@ -91,27 +90,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setCompleted(new Set(todays.map((l) => l.quest_type)));
     setKcal(todays.reduce((a, l) => a + (l.calories_kcal ?? 0), 0));
 
-    // Penalty Zone: a full day without any quest costs 20% of the current XP (levels never drop).
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-    const accountOlderThanYesterday = new Date(prof.created_at) < yesterday;
-    if (accountOlderThanYesterday && prof.last_penalty_on !== dayKey(today)) {
-      const { count } = await supabase
-        .from('quest_logs')
-        .select('id', { count: 'exact', head: true })
-        .eq('user_id', uid)
-        .gte('completed_at', yesterday.toISOString())
-        .lt('completed_at', today.toISOString());
-      let lost = 0;
-      if ((count ?? 0) === 0) lost = Math.floor(prof.xp * 0.2);
-      const { data: upd } = await supabase
-        .from('profiles')
-        .update({ xp: prof.xp - lost, last_penalty_on: dayKey(today) })
-        .eq('id', uid)
-        .select('*')
-        .maybeSingle();
-      if (upd) prof = upd as Profile;
-      setPenalty(lost);
+    // Penalty Zone is evaluated on the server (once per day, 20% XP when yesterday had no quest).
+    const { data: lost } = await supabase.rpc('daily_check', { p_today_start: today.toISOString(), p_today: dayKey(new Date(today.getTime() - today.getTimezoneOffset() * 60000)) });
+    setPenalty(Number(lost ?? 0));
+    if (Number(lost ?? 0) > 0) {
+      const { data: again } = await supabase.from('profiles').select('*').eq('id', uid).maybeSingle();
+      if (again) prof = again as Profile;
     }
     setProfile(prof);
 
@@ -145,15 +129,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     };
     const uid = session?.user.id;
 
-    const grantXp = async (xp: number, stat?: { key: StatKey; gain: number }) => {
-      if (!uid || !profile) return 'Nicht angemeldet';
-      const next = applyXp(profile.level, profile.xp, xp);
-      const patch: Record<string, unknown> = { level: next.level, xp: next.xp, rank: next.rank };
-      if (stat) patch[stat.key] = profile[stat.key] + stat.gain;
-      const { error } = await supabase.from('profiles').update(patch).eq('id', uid);
-      return error ? error.message : null;
-    };
-
     return {
       ready,
       session,
@@ -180,30 +155,26 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (completedToday.has(q.id)) return null;
         const n = amount ?? q.target;
         const ex = QUEST_EXERCISE[q.id];
-        const kcal = ex ? caloriesForReps(ex, n, weightKg) : q.id === 'run' ? caloriesForRun(n, weightKg) : 0;
-        const { error } = await supabase
-          .from('quest_logs')
-          .insert({ user_id: uid, quest_type: q.id, reps: Math.round(n), technique_score: techniqueScore ?? null, calories_kcal: Math.round(kcal * 10) / 10 });
-        if (error) return error.message;
-        const err = await grantXp(q.xp, { key: q.stat, gain: q.statGain });
+        const kcal = ex ? caloriesForReps(ex, n, weightKg) : q.id === 'run' ? caloriesForRun(n, weightKg) : q.id === 'steps' ? caloriesForSteps(n, weightKg) : 0;
+        const { error } = await supabase.rpc('complete_quest', {
+          p_quest: q.id,
+          p_amount: n,
+          p_score: techniqueScore ?? null,
+          p_kcal: Math.round(kcal * 10) / 10,
+          p_since: startOfToday().toISOString(),
+        });
         await load(session);
-        return err;
+        return error ? error.message : null;
+      },
+      claimDungeon: async (gateId, rank, score, partyId) => {
+        const { data, error } = await supabase.rpc('claim_dungeon', { p_gate: gateId, p_rank: rank, p_score: score, p_party: partyId, p_since: startOfToday().toISOString() });
+        await load(session);
+        if (error) return { error: error.message };
+        return { drop: data as ItemDraft & { xp: number } };
       },
       addWeight: async (kg) => {
         if (!uid) return 'Nicht angemeldet';
         const { error } = await supabase.from('weight_logs').insert({ user_id: uid, weight_kg: kg });
-        if (error) return error.message;
-        await load(session);
-        return null;
-      },
-      grantXp: async (xp) => {
-        const e = await grantXp(xp);
-        await load(session);
-        return e;
-      },
-      grantLoot: async (drop) => {
-        if (!uid) return 'Nicht angemeldet';
-        const { error } = await supabase.from('inventory').insert({ user_id: uid, ...drop });
         if (error) return error.message;
         await load(session);
         return null;
