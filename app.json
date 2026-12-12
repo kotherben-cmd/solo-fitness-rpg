@@ -60,6 +60,12 @@
         }
       ],
       "expo-notifications"
-    ]
+    ],
+    "owner": "benkthrs-team",
+    "extra": {
+      "eas": {
+        "projectId": "700b5389-1795-4302-bf38-b92dea3622d4"
+      }
+    }
   }
 }
