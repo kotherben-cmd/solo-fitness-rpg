@@ -3,6 +3,8 @@
 // The same function is mirrored 1:1 in the web preview.
 import type { Rarity, Slot } from './loot';
 import { RARITY_COLOR } from './loot';
+import { normKey } from './itemCatalog';
+
 
 type Shape = (c: string) => string;
 const S = 'stroke-linejoin="round" stroke-linecap="round"';
@@ -49,16 +51,33 @@ const SHAPES: Record<string, Shape> = {
   point: (c) => k(`<circle cx="50" cy="52" r="32" fill="#0B1030" stroke="CC" stroke-width="2"/><path d="M50 26 L50 78 M24 52 L76 52" stroke="CC" stroke-width="9" ${S}/><circle cx="50" cy="52" r="40" fill="none" stroke="CC" stroke-width="1" opacity=".5"/>`, c),
 };
 
+const SHAPES_N: Record<string, Shape> = {};
+for (const key of Object.keys(SHAPES)) SHAPES_N[normKey(key)] = SHAPES[key];
+
+const TIER: Record<Rarity, number> = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4, mythic: 5 };
+
+/** Extra decoration: the higher the tier the richer the frame (rings, sparkles, rays, prism rim). */
+function aura(c: string, tier: number): string {
+  let o = '';
+  if (tier >= 2) o += `<circle cx="50" cy="50" r="44" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="1"/>`;
+  if (tier >= 3) for (const [x, y] of [[14, 14], [86, 14], [14, 86], [86, 86]]) o += `<path d="M${x} ${y - 5} L${x + 1.6} ${y - 1.6} L${x + 5} ${y} L${x + 1.6} ${y + 1.6} L${x} ${y + 5} L${x - 1.6} ${y + 1.6} L${x - 5} ${y} L${x - 1.6} ${y - 1.6} Z" fill="${c}"/>`;
+  if (tier >= 4) { for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6; o += `<line x1="${50 + Math.cos(a) * 30}" y1="${50 + Math.sin(a) * 30}" x2="${50 + Math.cos(a) * 47}" y2="${50 + Math.sin(a) * 47}" stroke="${c}" stroke-opacity=".28" stroke-width="1.4"/>`; } o += `<circle cx="50" cy="50" r="40" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="1" stroke-dasharray="3 3"/>`; }
+  if (tier >= 5) o += `<rect x="2.5" y="2.5" width="95" height="95" rx="9" fill="none" stroke="url(#pr)" stroke-width="2.4"/><circle cx="50" cy="6" r="2.2" fill="#fff"/><circle cx="94" cy="50" r="1.8" fill="#fff"/><circle cx="6" cy="50" r="1.8" fill="#fff"/>`;
+  return o;
+}
+
 const FALLBACK: Record<Slot, string> = { weapon: 'Schattenklinge', armor: 'Eisenhaut', helmet: 'Dunkelkrone', boots: 'Staubtreter', ring: 'Mondstein-Reif' };
 
 /** Complete SVG document for an item or market offer. */
 export function itemSvg(name: string, slot: Slot | null, rarity: Rarity, withBg = true): string {
   const c = RARITY_COLOR[rarity];
-  const key = SHAPES[name] ? name : slot ? FALLBACK[slot] : 'crate_e';
+  const nk = normKey(name);
+  const key = SHAPES_N[nk] ? nk : slot ? normKey(FALLBACK[slot]) : 'crate_e';
+  const tier = TIER[rarity];
   const id = c.replace('#', '');
   const bg = withBg
-    ? `<rect x="1" y="1" width="98" height="98" rx="10" fill="#070A24" stroke="${c}" stroke-opacity=".55" stroke-width="1.5"/><circle cx="50" cy="50" r="46" fill="url(#bg${id})"/>`
+    ? `<rect x="1" y="1" width="98" height="98" rx="10" fill="#070A24" stroke="${c}" stroke-opacity=".55" stroke-width="1.5"/><circle cx="50" cy="50" r="46" fill="url(#bg${id})"/>${aura(c, tier)}`
     : '';
-  const body = SHAPES[key](c).replace(/url\(#mt\)/g, `url(#mt${id})`);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="bg${id}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="${c}" stop-opacity=".42"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><linearGradient id="mt${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAF2FF"/><stop offset=".45" stop-color="#7C8AAE"/><stop offset="1" stop-color="#2A3158"/></linearGradient></defs>${bg}<g transform="translate(10 10) scale(.8)">${body}</g></svg>`;
+  const body = SHAPES_N[key](c).replace(/url\(#mt\)/g, `url(#mt${id})`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="pr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF4FD8"/><stop offset=".5" stop-color="#5CE1FF"/><stop offset="1" stop-color="#FFC857"/></linearGradient><radialGradient id="bg${id}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="${c}" stop-opacity=".42"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><linearGradient id="mt${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAF2FF"/><stop offset=".45" stop-color="#7C8AAE"/><stop offset="1" stop-color="#2A3158"/></linearGradient></defs>${bg}<g transform="translate(10 10) scale(.8)">${body}</g></svg>`;
 }

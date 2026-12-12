@@ -6,7 +6,7 @@ import { SystemButton } from '../components/SystemButton';
 import LottieView from 'lottie-react-native';
 import { colors, fonts } from '../theme/colors';
 import { playSound } from '../lib/sound';
-import { ItemImage } from '../components/ItemImage';
+import { ItemAura } from '../components/ItemAura';
 import type { Rarity, Slot } from '../game/loot';
 
 export type Notice = { title?: string; lines: string[]; tone?: 'info' | 'warn' | 'reward'; item?: { name: string; slot: Slot | null; rarity: Rarity } };
@@ -49,7 +49,7 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
             <SystemWindow title={current?.title ?? '[ Benachrichtigung ]'}>
               {current?.item ? (
                 <View style={{ alignItems: 'center', marginBottom: 10 }}>
-                  <ItemImage name={current.item.name} slot={current.item.slot} rarity={current.item.rarity} size={132} />
+                  <ItemAura name={current.item.name} slot={current.item.slot} rarity={current.item.rarity} size={132} />
                 </View>
               ) : null}
               {current?.lines.map((l, i) => (

@@ -30,4 +30,8 @@ export const ITEM_CATALOG: Record<string, { name: string; lore: string }> = {
   Runenband: { name: 'Runenband', lore: 'Ein breites Band, mit Runen vollständig überzogen. Die Zeichen sind so alt, dass niemand sie lesen kann. Sie wirken trotzdem, solange man ihnen vertraut.' },
 };
 
-export const itemInfo = (key: string) => ITEM_CATALOG[key] ?? { name: key, lore: 'Ein geheimnisvoller Fund aus einem Tor. Seine Herkunft ist unbekannt.' };
+// Server names are ASCII (ae/oe/ue); normalise so both spellings find their entry.
+export const normKey = (k: string) => k.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue');
+const NORM: Record<string, { name: string; lore: string }> = {};
+for (const k of Object.keys(ITEM_CATALOG)) NORM[normKey(k)] = ITEM_CATALOG[k];
+export const itemInfo = (key: string) => NORM[normKey(key)] ?? { name: key, lore: 'Ein geheimnisvoller Fund aus einem Tor. Seine Herkunft ist unbekannt.' };
