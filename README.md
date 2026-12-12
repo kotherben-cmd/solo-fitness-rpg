@@ -1,27 +1,51 @@
 # Solo Fitness RPG
 
-Fitness-RPG im "System"-Look: tägliche Quests, KI-geprüfte Übungen, Attribute, Dungeons und Loot.
-Stack: React Native (Expo, TypeScript, expo-router) + Supabase.
+Fitness-RPG im "System"-Look: tägliche Quests, KI-geprüfte Übungen, Attribute, Dungeons auf der echten Karte, Loot, Freunde.
+Stack: React Native (Expo SDK 58, TypeScript, expo-router) + Supabase (Auth, Postgres, RLS).
 
 ## Starten
 
 ```bash
-npm install
-cp .env.example .env   # Supabase-URL und Anon-Key eintragen
+npm install --legacy-peer-deps
+cp .env.example .env     # Supabase-URL und Publishable-Key eintragen
+npm test                 # Engine-Tests (Pose-Zähler, Loot, Dungeons)
 npx expo start
 ```
 
-- Schnelltest: App "Expo Go" auf dem Handy installieren und den QR-Code scannen (Android und iPhone).
-- Für Schrittzähler im Hintergrund und Pose-Erkennung braucht es später einen Dev-Build (`eas build --profile development --platform android`).
+Expo Go reicht für UI, Login, Quests und Karte-ohne-Google. Für **Schrittzähler (Health Connect)**, **Karte auf Android** und
+Benachrichtigungen braucht es einen Dev-Build:
 
-## Struktur
+```bash
+npm i -g eas-cli && eas login
+GOOGLE_MAPS_API_KEY=... eas build --profile development --platform android
+```
 
-- `app/` Screens (expo-router), Tabs: Status, Quests, Karte, Profil
-- `src/theme/` Farben und Abstände
-- `src/components/` UI-Bausteine (SystemWindow, StatBar, SystemButton)
-- `src/lib/supabase.ts` Supabase-Client
-- `supabase/migrations/` Datenbankschema
+## Datenbank
 
-## Roadmap
+`supabase/migrations/0001_init.sql` und `0002_world_social.sql` im Supabase SQL-Editor ausführen (beide sind auf dem Projekt bereits eingespielt).
+In Supabase unter Authentication → Providers → Email "Confirm email" ausschalten, wenn du schnell testen willst.
 
-Phase 1 Kern, Phase 2 Pose-KI, Phase 3 Fitness, Phase 4 Karte und Dungeons, Phase 5 Multiplayer, Phase 6 Release.
+## Wie es funktioniert
+
+| Bereich | Umsetzung |
+| --- | --- |
+| Quests | `src/game/quests.ts`, Tages-Reset über lokale Mitternacht, Penalty Zone (20 % XP bei komplett verpasstem Tag) |
+| Pose-KI | `src/engine/poseHtml.ts` lässt MediaPipe Pose Landmarker (on-device) in einer WebView auf der Frontkamera laufen. `src/engine/measure.ts` + `repCounter.ts` zählen nur Wiederholungen mit voller Tiefe, gerader Haltung und sauberem Tempo |
+| Technik-Score | 0-100 pro Wiederholung (Tiefe 40, Haltung 40, Tempo 20), schlechte Wiederholungen zählen nicht |
+| Schritte | Android: Health Connect, iOS: CoreMotion. Das Betriebssystem zählt im Hintergrund, die App liest nur aus |
+| Kalorien | MET-Formel (`src/engine/calories.ts`), Gewicht aus dem letzten Eintrag |
+| Karte | `react-native-maps`, Tore werden deterministisch aus GPS-Zellen erzeugt (`src/game/dungeons.ts`), Betreten nur im Umkreis von 150 m |
+| Loot | `src/game/loot.ts`, Seltenheit hängt vom Tor-Rang ab, ausgerüstete Items erhöhen Attribute |
+| Social | Freunde, Ranglisten, Raid-Party per Code (bis 4 Spieler, +25 % XP je Mitspieler) |
+| Datenschutz | Einwilligung beim Onboarding, Datenexport, Konto-Löschung (`delete_my_account`), Körperdaten nie öffentlich (`public_profiles`-View) |
+
+## Bekannte Grenzen (ehrlich)
+
+- Pose-Erkennung und Schrittzähler sind ohne echtes Gerät nicht getestet. Die Winkel-Logik ist durch Unit-Tests abgedeckt, die Kamera-Schicht muss auf dem Handy abgenommen werden. Schwellwerte in `repCounter.ts` ggf. anpassen.
+- XP, Loot und Quest-Abschluss werden aktuell vom Client geschrieben. Vor einem öffentlichen Release gehören sie in Supabase Edge Functions (Anti-Cheat).
+- Hintergrund-GPS-Läufe laufen nur bei geöffnetem Bildschirm.
+- Raid-Fortschritt wird alle 4 Sekunden abgefragt (kein Realtime).
+
+## Release-Checkliste
+
+Siehe [RELEASE.md](RELEASE.md).

@@ -14,6 +14,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="status" options={{ title: 'Status' }} />
       <Tabs.Screen name="quests" options={{ title: 'Quests' }} />
       <Tabs.Screen name="map" options={{ title: 'Karte' }} />
+      <Tabs.Screen name="friends" options={{ title: 'Freunde' }} />
       <Tabs.Screen name="profile" options={{ title: 'Profil' }} />
     </Tabs>
   );

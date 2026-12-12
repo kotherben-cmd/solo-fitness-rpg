@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSession } from '../src/state/session';
 import { SystemWindow } from '../src/components/SystemWindow';
@@ -17,8 +17,10 @@ export default function Onboarding() {
   const [weight, setWeight] = useState('');
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [consent, setConsent] = useState(false);
 
   const valid =
+    consent &&
     username.trim().length >= 3 && num(height) >= 100 && num(height) <= 250 && num(year) >= 1920 && num(year) <= new Date().getFullYear() - 10 && num(weight) >= 30 && num(weight) <= 300;
 
   const submit = async () => {
@@ -39,6 +41,12 @@ export default function Onboarding() {
           <Field label="Größe (cm)" value={height} onChangeText={setHeight} keyboardType="numeric" />
           <Field label="Geburtsjahr" value={year} onChangeText={setYear} keyboardType="numeric" />
           <Field label="Gewicht (kg)" value={weight} onChangeText={setWeight} keyboardType="decimal-pad" />
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+            <Switch value={consent} onValueChange={setConsent} />
+            <Text style={{ color: colors.textDim, flex: 1, marginLeft: 8, fontSize: 12 }}>
+              Ich willige ein, dass meine Gesundheitsdaten (Gewicht, Größe, Alter, Training) gespeichert werden. Die Kamera-Auswertung läuft nur auf meinem Gerät. Widerruf jederzeit durch Konto löschen.
+            </Text>
+          </View>
           {err ? <Text style={{ color: colors.danger, marginBottom: 12 }}>{err}</Text> : null}
           <SystemButton label="Los geht's" onPress={submit} disabled={!valid || busy} />
         </SystemWindow>
