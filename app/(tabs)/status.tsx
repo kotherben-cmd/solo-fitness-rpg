@@ -136,7 +136,7 @@ export default function Status() {
           })}
         </SystemWindow>
         <SystemButton label="Nachtmarkt" onPress={() => router.push('/market')} />
-        <SystemButton label={`Inventar (${items.length}, ${items.filter((i) => i.equipped).length} angelegt)`} onPress={() => router.push('/inventory')} />
+        <SystemButton label={`Ausrüstung öffnen (${items.length}, ${items.filter((i) => i.equipped).length} angelegt)`} onPress={() => router.push('/(tabs)/inventory')} />
       </ScrollView>
     </SafeAreaView>
   );

@@ -1,6 +1,6 @@
 import Svg, { Circle, Path, Polygon } from 'react-native-svg';
 
-export type TabIconName = 'status' | 'quests' | 'map' | 'friends' | 'profile';
+export type TabIconName = 'status' | 'quests' | 'map' | 'friends' | 'profile' | 'inventory';
 
 /** Crisp vector tab icons (stroke based, scale to any density). */
 export function TabIcon({ name, color, size = 24 }: { name: TabIconName; color: unknown; size?: number }) {
@@ -31,6 +31,13 @@ export function TabIcon({ name, color, size = 24 }: { name: TabIconName; color: 
           <Path d="M3.5 19.5 a5.5 5.5 0 0 1 11 0" {...p} />
           <Circle cx="17" cy="9.5" r="2.3" {...p} />
           <Path d="M16 14.2 a4.5 4.5 0 0 1 5 5.3" {...p} />
+        </>
+      ) : null}
+      {name === 'inventory' ? (
+        <>
+          <Path d="M5 8 H19 V20.5 H5 Z" {...p} />
+          <Path d="M8.5 8 V5.5 a3.5 3.5 0 0 1 7 0 V8" {...p} />
+          <Path d="M9.5 13 H14.5" {...p} />
         </>
       ) : null}
       {name === 'profile' ? (
