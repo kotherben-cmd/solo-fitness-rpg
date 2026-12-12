@@ -1,9 +1,20 @@
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { SessionProvider, useSession } from '../src/state/session';
 import { colors } from '../src/theme/colors';
+
+/** Shows JS errors on screen instead of silently closing the app. */
+export function ErrorBoundary({ error, retry }: { error: Error; retry: () => void }) {
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg, justifyContent: 'center', padding: 24 }}>
+      <Text style={{ color: colors.danger, fontSize: 18, fontWeight: '800', marginBottom: 8 }}>Fehler</Text>
+      <Text style={{ color: colors.text, marginBottom: 16 }}>{String(error?.message ?? error)}</Text>
+      <Text onPress={retry} style={{ color: colors.accent }}>Erneut versuchen</Text>
+    </View>
+  );
+}
 
 function Guard() {
   const { ready, session, profile } = useSession();
