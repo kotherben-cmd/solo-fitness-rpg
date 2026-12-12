@@ -23,7 +23,7 @@ export function ItemDetail({ item, onClose, onEquip }: { item: Item | null; onCl
               </View>
               {(Object.keys(item.bonuses) as StatKey[]).map((k) => (
                 <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: colors.borderDim }}>
-                  <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: 16 }}>{STAT_LABEL[k]}</Text>
+                  <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: 16, flex: 1, paddingRight: 8 }}>{STAT_LABEL[k]}</Text>
                   <Text style={{ color: colors.success, fontFamily: fonts.display, fontSize: 14 }}>+{item.bonuses[k]}</Text>
                 </View>
               ))}

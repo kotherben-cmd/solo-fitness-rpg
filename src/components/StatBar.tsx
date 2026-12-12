@@ -21,8 +21,8 @@ export function StatBar({ label, value, max, color = colors.accent }: Props) {
 const styles = StyleSheet.create({
   row: { marginBottom: 12 },
   labels: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
-  label: { color: colors.textDim, fontSize: 14, letterSpacing: 1, fontFamily: fonts.body },
-  value: { color: colors.accent, fontSize: 14, fontFamily: fonts.display },
+  label: { color: colors.textDim, fontSize: 14, letterSpacing: 1, fontFamily: fonts.body, flexShrink: 1, paddingRight: 8, lineHeight: 19 },
+  value: { color: colors.accent, fontSize: 14, fontFamily: fonts.display, lineHeight: 19 },
   track: { height: 8, backgroundColor: 'rgba(47,208,255,0.12)', borderColor: colors.borderDim, borderWidth: 1, overflow: 'hidden' },
   fill: { height: '100%', shadowOpacity: 1, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
 });

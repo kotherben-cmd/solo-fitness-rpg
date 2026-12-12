@@ -69,7 +69,7 @@ function aura(c: string, tier: number): string {
 const FALLBACK: Record<Slot, string> = { weapon: 'Schattenklinge', armor: 'Eisenhaut', helmet: 'Dunkelkrone', boots: 'Staubtreter', ring: 'Mondstein-Reif' };
 
 /** Complete SVG document for an item or market offer. */
-export function itemSvg(name: string, slot: Slot | null, rarity: Rarity, withBg = true): string {
+export function itemSvg(name: string, slot: Slot | null, rarity: Rarity, withBg = true, withBody = true): string {
   const c = RARITY_COLOR[rarity];
   const nk = normKey(name);
   const key = SHAPES_N[nk] ? nk : slot ? normKey(FALLBACK[slot]) : 'crate_e';
@@ -79,5 +79,5 @@ export function itemSvg(name: string, slot: Slot | null, rarity: Rarity, withBg 
     ? `<rect x="1" y="1" width="98" height="98" rx="10" fill="#070A24" stroke="${c}" stroke-opacity=".55" stroke-width="1.5"/><circle cx="50" cy="50" r="46" fill="url(#bg${id})"/>${aura(c, tier)}`
     : '';
   const body = SHAPES_N[key](c).replace(/url\(#mt\)/g, `url(#mt${id})`);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="pr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF4FD8"/><stop offset=".5" stop-color="#5CE1FF"/><stop offset="1" stop-color="#FFC857"/></linearGradient><radialGradient id="bg${id}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="${c}" stop-opacity=".42"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><linearGradient id="mt${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAF2FF"/><stop offset=".45" stop-color="#7C8AAE"/><stop offset="1" stop-color="#2A3158"/></linearGradient></defs>${bg}<g transform="translate(10 10) scale(.8)">${body}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="pr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF4FD8"/><stop offset=".5" stop-color="#5CE1FF"/><stop offset="1" stop-color="#FFC857"/></linearGradient><radialGradient id="bg${id}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="${c}" stop-opacity=".42"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><linearGradient id="mt${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAF2FF"/><stop offset=".45" stop-color="#7C8AAE"/><stop offset="1" stop-color="#2A3158"/></linearGradient></defs>${bg}${withBody ? `<g transform="translate(10 10) scale(.8)">${body}</g>` : ''}</svg>`;
 }

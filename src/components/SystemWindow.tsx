@@ -45,7 +45,7 @@ export function SystemWindow({ title, children, style, flat }: Props) {
       ) : null}
       {title ? (
         <View style={styles.header}>
-          <Text style={styles.title}>{title.toUpperCase()}</Text>
+          <Text numberOfLines={2} style={styles.title}>{title.toUpperCase()}</Text>
         </View>
       ) : null}
       <View style={styles.body}>{children}</View>
@@ -63,6 +63,6 @@ const styles = StyleSheet.create({
     elevation: 12,
   },
   header: { paddingTop: spacing.md, paddingHorizontal: spacing.lg, alignItems: 'center' },
-  title: { color: colors.accent, letterSpacing: 4, fontFamily: fonts.display, fontSize: 11, textShadowColor: colors.glow, textShadowRadius: 8 },
+  title: { color: colors.accent, letterSpacing: 3, fontFamily: fonts.display, fontSize: 11, lineHeight: 16, textAlign: 'center', textShadowColor: colors.glow, textShadowRadius: 8 },
   body: { padding: spacing.lg, paddingTop: spacing.md },
 });

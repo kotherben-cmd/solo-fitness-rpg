@@ -1,7 +1,7 @@
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 import { SessionProvider, useSession } from '../src/state/session';
 import { Backdrop } from '../src/components/Backdrop';
 import { NoticeProvider } from '../src/state/notices';
@@ -46,6 +46,12 @@ function Guard() {
   }
   return <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />;
 }
+
+// Cap system font scaling so large accessibility fonts cannot make texts collide.
+const T = Text as unknown as { defaultProps?: Record<string, unknown> };
+T.defaultProps = { ...(T.defaultProps ?? {}), maxFontSizeMultiplier: 1.2 };
+const TI = TextInput as unknown as { defaultProps?: Record<string, unknown> };
+TI.defaultProps = { ...(TI.defaultProps ?? {}), maxFontSizeMultiplier: 1.2 };
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Orbitron_500Medium, Orbitron_700Bold, Rajdhani_600SemiBold });

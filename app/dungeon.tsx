@@ -210,7 +210,7 @@ export default function Dungeon() {
             {members.map((m) => (
               <View key={m.user_id} style={{ marginBottom: 8 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Text style={{ color: m.user_id === uid ? colors.gold : colors.text, fontFamily: fonts.body, fontSize: 15 }}>
+                  <Text numberOfLines={1} style={{ color: m.user_id === uid ? colors.gold : colors.text, fontFamily: fonts.body, fontSize: 15, flex: 1, paddingRight: 8 }}>
                     {m.username ?? 'Spieler'}{m.user_id === party.host ? ' (Gastgeber)' : ''}
                   </Text>
                   <Text style={{ color: m.done ? colors.success : m.ready || m.user_id === party.host ? colors.accent : colors.textDim, fontFamily: fonts.body, fontSize: 14 }}>

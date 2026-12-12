@@ -12,6 +12,8 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: colors.bgElevated, borderTopColor: colors.border, borderTopWidth: 1 },
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textDim,
+        tabBarLabelStyle: { fontSize: 10, lineHeight: 13 },
+        tabBarAllowFontScaling: false,
       }}
     >
       <Tabs.Screen name="status" options={{ title: 'Status', tabBarIcon: ({ color }) => <TabIcon name="status" color={color} /> }} />

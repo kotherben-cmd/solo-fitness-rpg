@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import { normKey } from '../game/itemCatalog';
+import { ITEM_GLB } from '../game/itemModels';
 import { VIEWER_JS } from '../game/itemViewerBundle';
 import { RARITIES, Rarity, RARITY_COLOR, Slot } from '../game/loot';
 import { ItemAura } from './ItemAura';
@@ -17,7 +18,7 @@ export function ItemViewer3D({ name, slot, rarity, height = 280, color, tier, ba
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const html = useMemo(() => {
-        return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:transparent;overflow:hidden;touch-action:none"><canvas id="c" style="width:100vw;height:100vh;display:block"></canvas><script>${VIEWER_JS}</script><script>startViewer(${JSON.stringify(normKey(name))},${JSON.stringify(slot)},${JSON.stringify(color ?? RARITY_COLOR[rarity])},${tier ?? RARITIES.indexOf(rarity)});</script></body></html>`;
+        return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:transparent;overflow:hidden;touch-action:none"><canvas id="c" style="width:100vw;height:100vh;display:block"></canvas><script>${VIEWER_JS}</script><script>startViewer(${JSON.stringify(normKey(name))},${JSON.stringify(slot)},${JSON.stringify(color ?? RARITY_COLOR[rarity])},${tier ?? RARITIES.indexOf(rarity)},${JSON.stringify(ITEM_GLB[normKey(name).replace(/[ -]/g, '_')] ?? null)});</script></body></html>`;
   }, [name, slot, rarity, color, tier]);
   useEffect(() => {
     const t = setTimeout(() => { if (!ready) setFailed(true); }, 9000);

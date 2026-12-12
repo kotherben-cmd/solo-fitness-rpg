@@ -33,7 +33,7 @@ const ICONS: Record<string, string> = {
 };
 
 export function StatTile({ icon, label, value, accent, width, small }: { icon: keyof typeof ICONS; label: string; value: string | number; accent: string; width: number; small?: boolean }) {
-  const h = 68;
+  const h = 72;
   return (
     <Tilt style={{ width, height: h }} max={9}>
     <View style={{ width, height: h, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 }}>
@@ -41,8 +41,10 @@ export function StatTile({ icon, label, value, accent, width, small }: { icon: k
       <View style={{ width: 34, height: 34, borderRadius: 9, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' }}>
         <Svg width={20} height={20} viewBox="0 0 24 24"><Path d={ICONS[icon]} fill={icon === 'check' ? 'none' : accent} fillOpacity={0.9} stroke={accent} strokeWidth={icon === 'check' || icon === 'trophy' || icon === 'award' ? 2 : 1} strokeLinejoin="round" strokeLinecap="round" /></Svg>
       </View>
-      <Text style={{ marginLeft: 10, color: colors.textDim, fontFamily: fonts.body, fontSize: 13, letterSpacing: 2 }}>{label}</Text>
-      <Text style={{ flex: 1, textAlign: 'right', color: '#fff', fontFamily: fonts.display, fontSize: small ? 15 : 20 }}>{value}</Text>
+      <View style={{ flex: 1, marginLeft: 10, justifyContent: 'center' }}>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ color: colors.textDim, fontFamily: fonts.body, fontSize: 12, letterSpacing: 1.5, lineHeight: 16 }}>{label}</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ color: '#fff', fontFamily: fonts.display, fontSize: small ? 15 : 19, lineHeight: small ? 22 : 26 }}>{value}</Text>
+      </View>
     </View>
     </Tilt>
   );
@@ -53,7 +55,7 @@ export function Segmented({ options, value, onChange }: { options: string[]; val
     <View style={{ flexDirection: 'row', padding: 4, borderRadius: 16, borderWidth: 1, borderColor: colors.borderDim, backgroundColor: 'rgba(10,20,50,0.7)' }}>
       {options.map((o, i) => (
         <Pressable key={o} onPress={() => onChange(i)} style={{ flex: 1, paddingVertical: 11, borderRadius: 12, alignItems: 'center', backgroundColor: i === value ? '#1348B8' : 'transparent', shadowColor: colors.glow, shadowOpacity: i === value ? 0.9 : 0, shadowRadius: 8, elevation: i === value ? 6 : 0 }}>
-          <Text style={{ color: i === value ? '#fff' : colors.textDim, fontFamily: fonts.display, fontSize: 11, letterSpacing: 3 }}>{o.toUpperCase()}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ color: i === value ? '#fff' : colors.textDim, fontFamily: fonts.display, fontSize: 11, letterSpacing: 1.5 }}>{o.toUpperCase()}</Text>
         </Pressable>
       ))}
     </View>

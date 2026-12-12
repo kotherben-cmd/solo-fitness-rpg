@@ -4,7 +4,10 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { buildModel, makeCtx } from './models.js';
+const TILT = { weapon: [0, 0, -0.32], armor: [0.08, 0, 0], helmet: [0.1, 0, 0], boots: [0, 0, 0], ring: [0, 0, 0] };
+const b64 = (s) => { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
 
 const post = (m) => window.ReactNativeWebView && window.ReactNativeWebView.postMessage(m);
 const BG = 0x070a24;
@@ -15,7 +18,7 @@ function dotTex() {
   return new THREE.CanvasTexture(c);
 }
 
-window.startViewer = function (key, slot, hex, tier) {
+window.startViewer = async function (key, slot, hex, tier, glb) {
   try {
     const W = () => window.innerWidth, H = () => window.innerHeight;
     const canvas = document.getElementById('c');
@@ -39,7 +42,20 @@ window.startViewer = function (key, slot, hex, tier) {
     const under = new THREE.PointLight(accent, 1400, 300); under.position.set(0, -50, 40); scene.add(under);
 
     // model, normalised to ~70 units
-    const model = buildModel(key, slot, ctx);
+    let model = null;
+    if (glb) {
+      try {
+        let buf = b64(glb);
+        const u8 = new Uint8Array(buf);
+        if (u8[0] === 0x1f && u8[1] === 0x8b) buf = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+        const gl = await new GLTFLoader().parseAsync(buf, '');
+        model = new THREE.Group(); model.add(gl.scene);
+        gl.scene.traverse((o) => { if (o.isMesh) { const n = o.material && o.material.name; if (n === 'glow') o.material = ctx.glow; else if (n === 'gem') o.material = ctx.glass; else if (o.material) { o.material.envMapIntensity = 1.0; } } });
+        model.rotation.set(...(TILT[slot] || [0, 0, 0]));
+        const wrap = new THREE.Group(); wrap.add(model); model = wrap;
+      } catch (err) { model = null; }
+    }
+    if (!model) model = buildModel(key, slot, ctx);
     const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
     const tall = size.y > size.x * 1.8 && size.y > size.z * 1.8; const k = (tall ? 94 : 68) / Math.max(size.x, size.y, size.z);

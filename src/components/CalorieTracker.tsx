@@ -109,7 +109,7 @@ export function CalorieTracker() {
       </View>
       {food.map((f) => (
         <View key={f.id} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.borderDim }}>
-          <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: 15 }}>{f.label ?? 'Mahlzeit'} · {f.kcal} kcal</Text>
+          <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: 15, flex: 1, paddingRight: 10 }}>{f.label ?? 'Mahlzeit'} · {f.kcal} kcal</Text>
           <Text onPress={() => remove(f.id)} style={{ color: colors.danger, fontFamily: fonts.body, fontSize: 14 }}>löschen</Text>
         </View>
       ))}
