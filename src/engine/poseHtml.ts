@@ -19,7 +19,7 @@ try {
     baseOptions: {modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", delegate: "GPU"},
     runningMode: "VIDEO", numPoses: 1
   });
-  const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:640, height:480}, audio:false});
+  const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:1280}, height:{ideal:720}}, audio:false});
   const v = document.getElementById('v'); v.srcObject = stream; await v.play();
   const c = document.getElementById('c'); const ctx = c.getContext('2d');
   document.getElementById('msg').remove(); post({type:'ready'});
@@ -27,12 +27,12 @@ try {
   const loop = () => {
     if (v.currentTime !== last && v.videoWidth) {
       last = v.currentTime;
-      c.width = v.videoWidth; c.height = v.videoHeight;
+      if (c.width !== v.videoWidth) { c.width = v.videoWidth; c.height = v.videoHeight; }
       const res = landmarker.detectForVideo(v, performance.now());
       ctx.clearRect(0,0,c.width,c.height);
       const lm = res.landmarks && res.landmarks[0];
       if (lm) {
-        ctx.strokeStyle = '#4DA3FF'; ctx.lineWidth = 4;
+        ctx.strokeStyle = '#5CE1FF'; ctx.lineWidth = Math.max(3, c.width / 200); ctx.lineCap = 'round'; ctx.shadowColor = '#22B8FF'; ctx.shadowBlur = 8;
         for (const [a,b] of BONES) { ctx.beginPath(); ctx.moveTo(lm[a].x*c.width, lm[a].y*c.height); ctx.lineTo(lm[b].x*c.width, lm[b].y*c.height); ctx.stroke(); }
         const frame = {};
         for (const i in NAMES) frame[NAMES[i]] = {x: lm[i].x*c.width, y: lm[i].y*c.height, score: lm[i].visibility ?? 0};
