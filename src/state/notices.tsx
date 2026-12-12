@@ -3,7 +3,8 @@ import { Animated, Modal, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { SystemWindow } from '../components/SystemWindow';
 import { SystemButton } from '../components/SystemButton';
-import { colors } from '../theme/colors';
+import LottieView from 'lottie-react-native';
+import { colors, fonts } from '../theme/colors';
 
 export type Notice = { title?: string; lines: string[]; tone?: 'info' | 'warn' | 'reward' };
 type Ctx = { notify: (n: Notice) => void };
@@ -37,10 +38,13 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
       {children}
       <Modal visible={!!current} transparent animationType="none" onRequestClose={() => setQueue((q) => q.slice(1))}>
         <View style={styles.backdrop}>
+          <View pointerEvents="none" style={styles.burstWrap}>
+            <LottieView key={queue.length} source={require('../../assets/lottie/burst.json')} autoPlay loop={false} style={styles.burst} />
+          </View>
           <Animated.View style={{ width: '100%', opacity, transform: [{ scale }] }}>
             <SystemWindow title={current?.title ?? '[ Benachrichtigung ]'}>
               {current?.lines.map((l, i) => (
-                <Text key={i} style={{ color: i === 0 ? accent : colors.text, fontSize: i === 0 ? 17 : 14, fontWeight: i === 0 ? '800' : '400', textAlign: 'center', marginBottom: 8 }}>
+                <Text key={i} style={{ color: i === 0 ? accent : colors.text, fontSize: i === 0 ? 18 : 16, fontFamily: i === 0 ? fonts.display : fonts.body, textAlign: 'center', marginBottom: 8 }}>
                   {l}
                 </Text>
               ))}
@@ -58,5 +62,7 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
 export const useNotices = () => useContext(NoticeContext);
 
 const styles = StyleSheet.create({
+  burstWrap: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  burst: { width: 440, height: 440 },
   backdrop: { flex: 1, backgroundColor: 'rgba(2,4,14,0.78)', justifyContent: 'center', padding: 24 },
 });

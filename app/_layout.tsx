@@ -4,6 +4,8 @@ import { useEffect } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { SessionProvider, useSession } from '../src/state/session';
 import { NoticeProvider } from '../src/state/notices';
+import { useFonts, Orbitron_500Medium, Orbitron_700Bold } from '@expo-google-fonts/orbitron';
+import { Rajdhani_600SemiBold } from '@expo-google-fonts/rajdhani';
 import { colors } from '../src/theme/colors';
 
 /** Shows JS errors on screen instead of silently closing the app. */
@@ -45,6 +47,8 @@ function Guard() {
 }
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({ Orbitron_500Medium, Orbitron_700Bold, Rajdhani_600SemiBold });
+  if (!fontsLoaded && !fontError) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   return (
     <NoticeProvider>
       <SessionProvider>

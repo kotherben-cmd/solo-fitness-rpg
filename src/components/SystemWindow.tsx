@@ -1,7 +1,7 @@
 import { ReactNode, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import Svg, { Polygon } from 'react-native-svg';
-import { colors, spacing } from '../theme/colors';
+import { colors, fonts, spacing } from '../theme/colors';
 
 type Props = { title?: string; children: ReactNode; style?: ViewStyle };
 
@@ -40,6 +40,6 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   header: { paddingTop: spacing.md, paddingHorizontal: spacing.lg, alignItems: 'center' },
-  title: { color: colors.accent, letterSpacing: 4, fontWeight: '800', fontSize: 12, textShadowColor: colors.glow, textShadowRadius: 8 },
+  title: { color: colors.accent, letterSpacing: 4, fontFamily: fonts.display, fontSize: 11, textShadowColor: colors.glow, textShadowRadius: 8 },
   body: { padding: spacing.lg, paddingTop: spacing.md },
 });

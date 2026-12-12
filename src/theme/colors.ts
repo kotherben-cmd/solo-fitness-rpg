@@ -16,3 +16,10 @@ export const colors = {
 } as const;
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
+
+/** Loaded in app/_layout via @expo-google-fonts (SIL Open Font License, free for apps). */
+export const fonts = {
+  display: 'Orbitron_700Bold',
+  displayRegular: 'Orbitron_500Medium',
+  body: 'Rajdhani_600SemiBold',
+} as const;

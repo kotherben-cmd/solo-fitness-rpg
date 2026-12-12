@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { colors } from '../theme/colors';
+import { colors, fonts } from '../theme/colors';
 
 type Props = { label: string; value: number; max: number; color?: string };
 
@@ -21,8 +21,8 @@ export function StatBar({ label, value, max, color = colors.accent }: Props) {
 const styles = StyleSheet.create({
   row: { marginBottom: 12 },
   labels: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
-  label: { color: colors.textDim, fontSize: 12, letterSpacing: 1 },
-  value: { color: colors.accent, fontSize: 12, fontWeight: '800' },
+  label: { color: colors.textDim, fontSize: 14, letterSpacing: 1, fontFamily: fonts.body },
+  value: { color: colors.accent, fontSize: 14, fontFamily: fonts.display },
   track: { height: 8, backgroundColor: 'rgba(47,208,255,0.12)', borderColor: colors.borderDim, borderWidth: 1, overflow: 'hidden' },
   fill: { height: '100%', shadowOpacity: 1, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
 });

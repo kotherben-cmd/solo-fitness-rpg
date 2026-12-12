@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { colors } from '../theme/colors';
+import { colors, fonts } from '../theme/colors';
 
 type Props = { label: string; onPress: () => void; disabled?: boolean };
 
@@ -30,5 +30,5 @@ const styles = StyleSheet.create({
   },
   pressed: { backgroundColor: 'rgba(47,208,255,0.25)' },
   disabled: { opacity: 0.4 },
-  text: { color: colors.accent, letterSpacing: 3, fontWeight: '800' },
+  text: { color: colors.accent, letterSpacing: 2, fontFamily: fonts.display, fontSize: 13 },
 });
