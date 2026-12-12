@@ -2,6 +2,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { DAILY_QUESTS, startOfToday, QuestDef, StatKey } from '../game/quests';
+import { scheduleWeightReminder } from '../lib/reminders';
 import { itemInfo } from '../game/itemCatalog';
 import { equipmentBonus, Item, ItemDraft, Rarity, Slot } from '../game/loot';
 import { caloriesForReps, caloriesForRun, caloriesForSteps } from '../engine/calories';
@@ -141,6 +142,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       run += 1;
       cursor = new Date(cursor.getTime() - 86400000);
     }
+    scheduleWeightReminder(true);
     setStreak(run);
     setTotalQuests((hist ?? []).length);
     setWeekDays(Array.from({ length: 7 }, (_, i) => days.has(local(new Date(today.getTime() - (6 - i) * 86400000)))));
@@ -258,6 +260,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (!uid) return 'Nicht angemeldet';
         const { error } = await supabase.from('weight_logs').insert({ user_id: uid, weight_kg: kg });
         if (error) return error.message;
+        scheduleWeightReminder(); // next reminder in 5 days
         await load(session);
         return null;
       },
@@ -281,6 +284,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           title: '[ Nachtmarkt ]',
           tone: 'reward',
           lines: d.point ? ['Statuspunkt-Rolle gekauft', 'Du hast 1 freien Statuspunkt erhalten.'] : ['Kauf abgeschlossen', `Erhalten: ${itemInfo(d.name ?? '').name} (${d.rarity})`],
+          crate: !d.point && d.name ? offer : undefined,
           item: !d.point && d.name ? { name: d.name, slot: (d.slot ?? null) as Slot | null, rarity: (d.rarity ?? 'common') as Rarity } : undefined,
         });
         return null;

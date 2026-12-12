@@ -7,9 +7,10 @@ import LottieView from 'lottie-react-native';
 import { colors, fonts } from '../theme/colors';
 import { playSound } from '../lib/sound';
 import { ItemAura } from '../components/ItemAura';
+import { CrateOpening } from '../components/CrateOpening';
 import type { Rarity, Slot } from '../game/loot';
 
-export type Notice = { title?: string; lines: string[]; tone?: 'info' | 'warn' | 'reward'; item?: { name: string; slot: Slot | null; rarity: Rarity } };
+export type Notice = { title?: string; lines: string[]; tone?: 'info' | 'warn' | 'reward'; item?: { name: string; slot: Slot | null; rarity: Rarity }; crate?: string };
 type Ctx = { notify: (n: Notice) => void };
 
 const NoticeContext = createContext<Ctx>({ notify: () => {} });
@@ -42,6 +43,10 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
       {children}
       <Modal visible={!!current} transparent animationType="none" onRequestClose={() => setQueue((q) => q.slice(1))}>
         <View style={styles.backdrop}>
+          {current?.crate && current.item ? (
+            <CrateOpening key={queue.length} crate={current.crate} item={current.item} onDone={() => setQueue((q) => q.slice(1))} />
+          ) : (
+          <>
           <View pointerEvents="none" style={styles.burstWrap}>
             <LottieView key={queue.length} source={require('../../assets/lottie/burst.json')} autoPlay loop={false} style={styles.burst} />
           </View>
@@ -62,6 +67,8 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
               </View>
             </SystemWindow>
           </Animated.View>
+          </>
+          )}
         </View>
       </Modal>
     </NoticeContext.Provider>

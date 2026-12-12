@@ -10,7 +10,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.kotherben.solofitness",
       "infoPlist": {
-        "NSMotionUsageDescription": "Der Schrittz\u00e4hler nutzt deine Bewegungsdaten f\u00fcr die t\u00e4gliche Schritt-Quest."
+        "NSMotionUsageDescription": "Der Schrittzähler nutzt deine Bewegungsdaten für die tägliche Schritt-Quest."
       }
     },
     "android": {
@@ -50,15 +50,16 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Die Frontkamera pr\u00fcft deine \u00dcbungstechnik. Das Video wird nur auf dem Ger\u00e4t ausgewertet."
+          "cameraPermission": "Die Frontkamera prüft deine Übungstechnik. Das Video wird nur auf dem Gerät ausgewertet."
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Dein Standort zeigt Dungeon-Tore in der N\u00e4he und misst deine L\u00e4ufe."
+          "locationWhenInUsePermission": "Dein Standort zeigt Dungeon-Tore in der Nähe und misst deine Läufe."
         }
-      ]
+      ],
+      "expo-notifications"
     ],
     "owner": "benkthrs-team",
     "extra": {

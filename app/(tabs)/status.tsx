@@ -7,6 +7,7 @@ import { SystemWindow } from '../../src/components/SystemWindow';
 import { SystemButton } from '../../src/components/SystemButton';
 import { StatBar } from '../../src/components/StatBar';
 import { colors, fonts } from '../../src/theme/colors';
+import { WeightChart } from '../../src/components/WeightChart';
 import { Consistency, Segmented, SectionLabel, StatTile, WeekChart } from '../../src/components/Analytics';
 import { useSession } from '../../src/state/session';
 import { xpForNextLevel, Rank } from '../../src/game/levels';
@@ -23,7 +24,7 @@ const STATS: [StatKey, string][] = [
 
 export default function Status() {
   const router = useRouter();
-  const { profile, effective, items, kcalToday, penaltyToday, completedToday, spendPoint, streak, weekDays, totalQuests, bestStreak, weekXp } = useSession();
+  const { profile, effective, items, kcalToday, penaltyToday, completedToday, spendPoint, streak, weekDays, totalQuests, bestStreak, weekXp, weights, weightKg } = useSession();
   const [tab, setTab] = useState(0);
   const { width: screenW } = useWindowDimensions();
   const tileW = (screenW - 32 - 12) / 2;
@@ -73,6 +74,12 @@ export default function Status() {
                   </View>
                 ))}
               </View>
+            </SystemWindow>
+            <SystemWindow title="Gewichtsverlauf">
+              <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: 16, marginBottom: 6 }}>
+                Jetzt {weightKg} kg{weights.length > 1 ? ` · ${weightKg - Number(weights[0].weight_kg) >= 0 ? '+' : ''}${(weightKg - Number(weights[0].weight_kg)).toFixed(1)} kg seit Beginn` : ''}
+              </Text>
+              {weights.length < 2 ? <Text style={{ color: colors.textDim, fontFamily: fonts.body }}>Trage unter Profil mindestens zwei Gewichte ein, dann erscheint der Verlauf.</Text> : <WeightChart data={weights} />}
             </SystemWindow>
             <SystemWindow title="Erfolge">
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>

@@ -8,11 +8,12 @@ import { SystemWindow } from '../../src/components/SystemWindow';
 import { SystemButton } from '../../src/components/SystemButton';
 import { Field } from '../../src/components/Field';
 import { WeightChart } from '../../src/components/WeightChart';
+import { CalorieTracker } from '../../src/components/CalorieTracker';
 import { colors } from '../../src/theme/colors';
 import { useSession } from '../../src/state/session';
 import { IGNORE_DISTANCE_KEY } from '../../src/lib/settings';
 
-const WEEK_MS = 7 * 24 * 3600 * 1000;
+const WEEK_MS = 5 * 24 * 3600 * 1000;
 
 
 export default function Profile() {
@@ -57,14 +58,15 @@ export default function Profile() {
             <WeightChart data={weights} />
           </View>
         </SystemWindow>
-        <SystemWindow title={due ? 'Wöchentliche Messung fällig' : 'Neue Messung'}>
+        <SystemWindow title={due ? 'Messung fällig (alle 5 Tage)' : 'Neue Messung'}>
           <Text style={{ color: colors.textDim, marginBottom: 8 }}>
-            {due ? 'Das System fordert eine neue Messung an. Wiege dich morgens vor dem Essen.' : 'Deine nächste Pflichtmessung ist in einigen Tagen fällig, du kannst aber jederzeit messen.'}
+            {due ? 'Das System fordert eine neue Messung an. Wiege dich morgens vor dem Essen.' : 'Alle 5 Tage erinnert dich das System per Benachrichtigung. Du kannst aber jederzeit messen.'}
           </Text>
           <Field label="Gewicht (kg)" value={input} onChangeText={setInput} keyboardType="decimal-pad" />
           {err ? <Text style={{ color: colors.danger, marginBottom: 8 }}>{err}</Text> : null}
           <SystemButton label="Gewicht speichern" onPress={save} disabled={!input} />
         </SystemWindow>
+        <CalorieTracker />
         <SystemWindow title="Einstellungen">
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Text style={{ color: colors.text, flex: 1, paddingRight: 8 }}>Dungeon-Entfernung ignorieren (zum Testen von zu Hause)</Text>
