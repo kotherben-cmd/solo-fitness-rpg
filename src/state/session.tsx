@@ -51,6 +51,8 @@ type Ctx = {
   /** last 7 days (oldest first): true when at least one quest was finished */
   weekDays: boolean[];
   totalQuests: number;
+  bestStreak: number;
+  weekXp: number[];
   refresh: () => Promise<void>;
   createProfile: (p: { username: string; height_cm: number; birth_year: number; weight_kg: number }) => Promise<string | null>;
   completeQuest: (q: QuestDef, amount?: number, techniqueScore?: number) => Promise<string | null>;
@@ -82,6 +84,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [streak, setStreak] = useState(0);
   const [weekDays, setWeekDays] = useState<boolean[]>([false, false, false, false, false, false, false]);
   const [totalQuests, setTotalQuests] = useState(0);
+  const [bestStreak, setBestStreak] = useState(0);
+  const [weekXp, setWeekXp] = useState<number[]>([0, 0, 0, 0, 0, 0, 0]);
   const [weekly, setWeekly] = useState<Weekly | null>(null);
   const { notify } = useNotices();
   const notifyRef = useRef(notify);
@@ -115,9 +119,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setKcal(todays.reduce((a, l) => a + (l.calories_kcal ?? 0), 0));
 
     const since = new Date(today.getTime() - 60 * 86400000).toISOString();
-    const { data: hist } = await supabase.from('quest_logs').select('completed_at').eq('user_id', uid).gte('completed_at', since);
+    const { data: hist } = await supabase.from('quest_logs').select('completed_at, quest_type').eq('user_id', uid).gte('completed_at', since);
     const local = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-    const days = new Set(((hist ?? []) as { completed_at: string }[]).map((l) => local(new Date(l.completed_at))));
+    const histRows = (hist ?? []) as { completed_at: string; quest_type: string }[];
+    const days = new Set(histRows.map((l) => local(new Date(l.completed_at))));
+    const xpOf = (t: string) => DAILY_QUESTS.find((q) => q.id === t)?.xp ?? 0;
+    setWeekXp(Array.from({ length: 7 }, (_, i) => {
+      const key = local(new Date(today.getTime() - (6 - i) * 86400000));
+      return histRows.filter((l) => local(new Date(l.completed_at)) === key).reduce((a, l) => a + xpOf(l.quest_type), 0);
+    }));
+    let best = 0;
+    let cur = 0;
+    for (let i = 60; i >= 0; i--) {
+      if (days.has(local(new Date(today.getTime() - i * 86400000)))) { cur += 1; best = Math.max(best, cur); } else cur = 0;
+    }
+    setBestStreak(best);
     let cursor = new Date(today);
     if (!days.has(local(cursor))) cursor = new Date(cursor.getTime() - 86400000);
     let run = 0;
@@ -191,6 +207,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       streak,
       weekDays,
       totalQuests,
+      bestStreak,
+      weekXp,
       refresh: async () => {
         await load(session);
       },
@@ -293,7 +311,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         return null;
       },
     };
-  }, [ready, session, profile, completedToday, weights, items, kcalToday, penaltyToday, streak, weekDays, totalQuests, weekly, load]);
+  }, [ready, session, profile, completedToday, weights, items, kcalToday, penaltyToday, streak, weekDays, totalQuests, bestStreak, weekXp, weekly, load]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Polygon, Text as SvgText } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { SystemWindow } from '../../src/components/SystemWindow';
 import { SystemButton } from '../../src/components/SystemButton';
 import { StatBar } from '../../src/components/StatBar';
 import { colors, fonts } from '../../src/theme/colors';
+import { Consistency, Segmented, SectionLabel, StatTile, WeekChart } from '../../src/components/Analytics';
 import { useSession } from '../../src/state/session';
 import { xpForNextLevel, Rank } from '../../src/game/levels';
 import { DAILY_QUESTS } from '../../src/game/quests';
@@ -22,9 +23,14 @@ const STATS: [StatKey, string][] = [
 
 export default function Status() {
   const router = useRouter();
-  const { profile, effective, items, kcalToday, penaltyToday, completedToday, spendPoint, streak, weekDays, totalQuests } = useSession();
+  const { profile, effective, items, kcalToday, penaltyToday, completedToday, spendPoint, streak, weekDays, totalQuests, bestStreak, weekXp } = useSession();
+  const [tab, setTab] = useState(0);
+  const { width: screenW } = useWindowDimensions();
+  const tileW = (screenW - 32 - 12) / 2;
   const [err, setErr] = useState<string | null>(null);
   if (!profile) return null;
+  const totalXp = profile.xp + Array.from({ length: profile.level - 1 }, (_, i) => 100 + i * 50).reduce((a, b) => a + b, 0);
+  const dayLabels = Array.from({ length: 7 }, (_, i) => ['S', 'M', 'D', 'M', 'D', 'F', 'S'][new Date(Date.now() - (6 - i) * 86400000).getDay()]);
   const need = xpForNextLevel(profile.level);
   const v = vitalsFor(effective, completedToday.size, kcalToday);
   const points = profile.stat_points ?? 0;
@@ -38,6 +44,69 @@ export default function Status() {
             <Text style={{ color: colors.danger, textAlign: 'center' }}>Du hast gestern keine Quest geschafft: -{penaltyToday} XP.</Text>
           </SystemWindow>
         ) : null}
+        <Segmented options={['Übersicht', 'Fortschritt', 'Stats']} value={tab} onChange={setTab} />
+        {tab === 0 ? (
+          <>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+              <StatTile icon="bolt" label="LEVEL" value={profile.level} accent="#2F7BFF" width={tileW} />
+              <StatTile icon="medal" label="RANG" value={`${profile.rank}-Rang`} accent={colors.rank[profile.rank as Rank] ?? '#8A94A6'} width={tileW} small />
+              <StatTile icon="spark" label="HEUTE XP" value={weekXp[6]} accent="#22D3EE" width={tileW} />
+              <StatTile icon="award" label="GESAMT XP" value={totalXp} accent="#3B82F6" width={tileW} />
+              <StatTile icon="flame" label="SERIE" value={streak} accent="#FF8A3C" width={tileW} />
+              <StatTile icon="check" label="AUFGABEN" value={totalQuests} accent="#38BDF8" width={tileW} />
+              <StatTile icon="trophy" label="BESTE SERIE" value={bestStreak} accent={colors.gold} width={tileW} />
+            </View>
+            <SectionLabel>Wochenaktivität</SectionLabel>
+            <WeekChart values={weekXp} labels={dayLabels} />
+            <SectionLabel>Beständigkeit</SectionLabel>
+            <Consistency days={weekDays} labels={dayLabels} />
+          </>
+        ) : null}
+        {tab === 1 ? (
+          <>
+            <SystemWindow title={`Fortschritt · Level ${profile.level}`}>
+              <StatBar label={`XP ${profile.xp} / ${need}`} value={profile.xp} max={need} color={colors.gold} />
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+                {(['E', 'D', 'C', 'B', 'A', 'S'] as Rank[]).map((r) => (
+                  <View key={r} style={{ width: 40, paddingVertical: 4, alignItems: 'center', borderWidth: 1.5, borderColor: r === profile.rank ? colors.rank[r] : colors.borderDim, backgroundColor: r === profile.rank ? 'rgba(47,208,255,0.12)' : 'transparent' }}>
+                    <Text style={{ color: r === profile.rank ? colors.rank[r] : colors.textDim, fontFamily: fonts.display, fontSize: 13 }}>{r}</Text>
+                  </View>
+                ))}
+              </View>
+            </SystemWindow>
+            <SystemWindow title="Erfolge">
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+                {[
+                  { name: 'Erste Quest', on: totalQuests > 0 },
+                  { name: '3 Tage Serie', on: streak >= 3 },
+                  { name: '7 Tage Serie', on: streak >= 7 },
+                  { name: 'Level 5', on: profile.level >= 5 },
+                  { name: 'Level 10', on: profile.level >= 10 },
+                  { name: 'Sammler (5 Items)', on: items.length >= 5 },
+                ].map((a) => (
+                  <View key={a.name} style={{ width: '30%', alignItems: 'center', opacity: a.on ? 1 : 0.35, gap: 4 }}>
+                    <Svg width={40} height={44} viewBox="0 0 40 44">
+                      <Polygon points="20,2 37,11 37,33 20,42 3,33 3,11" fill={a.on ? 'rgba(255,200,87,0.15)' : 'none'} stroke={a.on ? colors.gold : colors.borderDim} strokeWidth={2} strokeLinejoin="round" />
+                    </Svg>
+                    <Text style={{ color: a.on ? colors.gold : colors.textDim, fontFamily: fonts.body, fontSize: 12, textAlign: 'center' }}>{a.name}</Text>
+                  </View>
+                ))}
+              </View>
+            </SystemWindow>
+            <SystemWindow title="Skills">
+              {SKILLS.map((sk) => {
+                const open = profile.level >= sk.level;
+                return (
+                  <View key={sk.name} style={{ marginBottom: 10, opacity: open ? 1 : 0.4 }}>
+                    <Text style={{ color: open ? colors.accent : colors.textDim, fontWeight: '800' }}>{open ? sk.name : `??? (ab Level ${sk.level})`}</Text>
+                    {open ? <Text style={{ color: colors.textDim, fontSize: 12 }}>{sk.text}</Text> : null}
+                  </View>
+                );
+              })}
+            </SystemWindow>
+          </>
+        ) : null}
+        {tab === 2 ? (<>
         <SystemWindow title="Status-Fenster">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 14 }}>
             <Svg width={84} height={92} viewBox="0 0 84 92">
@@ -88,53 +157,7 @@ export default function Status() {
           {points > 0 ? <Text style={{ color: colors.gold, textAlign: 'center' }}>Du hast {points} freie Statuspunkte zum Verteilen.</Text> : null}
           {err ? <Text style={{ color: colors.danger, marginTop: 6 }}>{err}</Text> : null}
         </SystemWindow>
-        <SystemWindow title="Diese Woche">
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            {weekDays.map((on, i) => {
-              const d = new Date(Date.now() - (6 - i) * 86400000);
-              return (
-                <View key={i} style={{ alignItems: 'center', gap: 6 }}>
-                  <View style={{ width: 34, height: 34, borderWidth: 1.5, borderColor: on ? colors.success : colors.borderDim, backgroundColor: on ? 'rgba(46,230,166,0.18)' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-                    <Text style={{ color: on ? colors.success : colors.textDim, fontFamily: fonts.display, fontSize: 12 }}>{on ? '✓' : ''}</Text>
-                  </View>
-                  <Text style={{ color: colors.textDim, fontFamily: fonts.body, fontSize: 12 }}>{['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()]}</Text>
-                </View>
-              );
-            })}
-          </View>
-        </SystemWindow>
-        <SystemWindow title="Erfolge">
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-            {[
-              { name: 'Erste Quest', on: totalQuests > 0 },
-              { name: '3 Tage Serie', on: streak >= 3 },
-              { name: '7 Tage Serie', on: streak >= 7 },
-              { name: 'Level 5', on: profile.level >= 5 },
-              { name: 'Level 10', on: profile.level >= 10 },
-              { name: 'Sammler (5 Items)', on: items.length >= 5 },
-            ].map((a) => (
-              <View key={a.name} style={{ width: '30%', alignItems: 'center', opacity: a.on ? 1 : 0.35, gap: 4 }}>
-                <Svg width={40} height={44} viewBox="0 0 40 44">
-                  <Polygon points="20,2 37,11 37,33 20,42 3,33 3,11" fill={a.on ? 'rgba(255,200,87,0.15)' : 'none'} stroke={a.on ? colors.gold : colors.borderDim} strokeWidth={2} strokeLinejoin="round" />
-                </Svg>
-                <Text style={{ color: a.on ? colors.gold : colors.textDim, fontFamily: fonts.body, fontSize: 12, textAlign: 'center' }}>{a.name}</Text>
-              </View>
-            ))}
-          </View>
-        </SystemWindow>
-        <SystemWindow title="Skills">
-          {SKILLS.map((s) => {
-            const open = profile.level >= s.level;
-            return (
-              <View key={s.name} style={{ marginBottom: 10, opacity: open ? 1 : 0.4 }}>
-                <Text style={{ color: open ? colors.accent : colors.textDim, fontWeight: '800' }}>
-                  {open ? s.name : `??? (ab Level ${s.level})`}
-                </Text>
-                {open ? <Text style={{ color: colors.textDim, fontSize: 12 }}>{s.text}</Text> : null}
-              </View>
-            );
-          })}
-        </SystemWindow>
+        </>) : null}
         <SystemButton label="Nachtmarkt" onPress={() => router.push('/market')} />
         <SystemButton label={`Ausrüstung öffnen (${items.length}, ${items.filter((i) => i.equipped).length} angelegt)`} onPress={() => router.push('/(tabs)/inventory')} />
       </ScrollView>
