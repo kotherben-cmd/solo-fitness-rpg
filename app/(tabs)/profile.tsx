@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { SystemWindow } from '../../src/components/SystemWindow';
@@ -39,17 +38,6 @@ export default function Profile() {
     setInput('');
   };
 
-  const weeklyReminder = async () => {
-    const perm = await Notifications.requestPermissionsAsync();
-    if (!perm.granted) return Alert.alert('Benachrichtigungen sind ausgeschaltet.');
-    await Notifications.cancelAllScheduledNotificationsAsync();
-    await Notifications.scheduleNotificationAsync({
-      content: { title: 'Wöchentliche Messung', body: 'Das System fordert deine neue Gewichtsmessung an.' },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: 1, hour: 8, minute: 0 },
-    });
-    Alert.alert('Erinnerung gesetzt: jeden Sonntag um 8 Uhr.');
-  };
-
   const confirmDelete = () =>
     Alert.alert('Konto löschen?', 'Alle deine Daten (Profil, Gewicht, Quests, Items, Freunde) werden unwiderruflich gelöscht.', [
       { text: 'Abbrechen', style: 'cancel' },
@@ -74,8 +62,6 @@ export default function Profile() {
           <Field label="Gewicht (kg)" value={input} onChangeText={setInput} keyboardType="decimal-pad" />
           {err ? <Text style={{ color: colors.danger, marginBottom: 8 }}>{err}</Text> : null}
           <SystemButton label="Gewicht speichern" onPress={save} disabled={!input} />
-          <View style={{ height: 8 }} />
-          <SystemButton label="Wöchentlich erinnern" onPress={weeklyReminder} />
         </SystemWindow>
         <SystemWindow title="Einstellungen">
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>

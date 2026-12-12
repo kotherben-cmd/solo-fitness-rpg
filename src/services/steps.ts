@@ -12,18 +12,8 @@ export async function getStepsToday(): Promise<number | null> {
   start.setHours(0, 0, 0, 0);
   const end = new Date();
   try {
-    if (Platform.OS === 'android') {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const hc = require('react-native-health-connect');
-      if (!(await hc.initialize())) return null;
-      const granted = await hc.requestPermission([{ accessType: 'read', recordType: 'Steps' }]);
-      if (!granted?.length) return null;
-      const res = await hc.aggregateRecord({
-        recordType: 'Steps',
-        timeRangeFilter: { operator: 'between', startTime: start.toISOString(), endTime: end.toISOString() },
-      });
-      return Number(res?.COUNT_TOTAL ?? 0);
-    }
+    // Android: Health Connect is temporarily not part of the build (startup-crash bisect), so no step data yet.
+    if (Platform.OS === 'android') return null;
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { Pedometer } = require('expo-sensors');
     const perm = await Pedometer.requestPermissionsAsync();
