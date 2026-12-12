@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { SystemWindow } from '../src/components/SystemWindow';
 import { SystemButton } from '../src/components/SystemButton';
 import { colors, fonts } from '../src/theme/colors';
+import { ItemImage } from '../src/components/ItemImage';
 import { useSession } from '../src/state/session';
 
 type Offer = { id: string; title: string; text: string; price: number; minLevel: number };
@@ -36,8 +37,13 @@ export default function Market() {
           const poor = gold < o.price;
           return (
             <SystemWindow key={o.id} title={o.title} style={locked ? { opacity: 0.5 } : undefined}>
-              <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: 15 }}>{o.text}</Text>
-              <Text style={{ color: colors.gold, fontFamily: fonts.display, marginVertical: 8 }}>{o.price} GOLD{o.minLevel > 1 ? ` · ab Level ${o.minLevel}` : ''}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <ItemImage name={o.id} slot={null} rarity={o.id === 'crate_e' ? 'uncommon' : o.id === 'crate_d' ? 'rare' : o.id === 'crate_c' ? 'epic' : 'legendary'} size={84} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: colors.text, fontFamily: fonts.body, fontSize: 15 }}>{o.text}</Text>
+                  <Text style={{ color: colors.gold, fontFamily: fonts.display, marginVertical: 8 }}>{o.price} GOLD{o.minLevel > 1 ? ` · ab Level ${o.minLevel}` : ''}</Text>
+                </View>
+              </View>
               <View>
                 <SystemButton
                   label={locked ? 'Gesperrt' : poor ? 'Zu wenig Gold' : 'Kaufen'}

@@ -2,7 +2,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { DAILY_QUESTS, startOfToday, QuestDef, StatKey } from '../game/quests';
-import { equipmentBonus, Item, ItemDraft } from '../game/loot';
+import { equipmentBonus, Item, ItemDraft, Rarity, Slot } from '../game/loot';
 import { caloriesForReps, caloriesForRun, caloriesForSteps } from '../engine/calories';
 import type { ExerciseId } from '../engine/types';
 import { useNotices } from './notices';
@@ -229,7 +229,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         const after = await load(session);
         if (error) return { error: error.message };
         const drop = data as ItemDraft & { xp: number };
-        notifyRef.current({ title: '[ Dungeon geschafft ]', tone: 'reward', lines: [`Rang-${rank}-Tor bezwungen`, `+${drop.xp} XP`, `Beute: ${drop.name}`] });
+        notifyRef.current({ title: '[ Dungeon geschafft ]', tone: 'reward', lines: [`Rang-${rank}-Tor bezwungen`, `+${drop.xp} XP`, `Beute: ${drop.name}`], item: { name: drop.name, slot: drop.slot, rarity: drop.rarity } });
         if (after && profile && after.level > profile.level) {
           notifyRef.current({ title: '[ Level-Up ]', tone: 'reward', lines: [`Level ${after.level} erreicht!`, `Du erhältst ${FREE_POINTS_PER_LEVEL * (after.level - profile.level)} freie Statuspunkte.`] });
         }
@@ -257,11 +257,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         const { data, error } = await supabase.rpc('buy_item', { p_item: offer });
         await load(session);
         if (error) return error.message;
-        const d = data as { point?: boolean; name?: string; rarity?: string };
+        const d = data as { point?: boolean; name?: string; rarity?: string; slot?: string };
         notifyRef.current({
           title: '[ Nachtmarkt ]',
           tone: 'reward',
           lines: d.point ? ['Statuspunkt-Rolle gekauft', 'Du hast 1 freien Statuspunkt erhalten.'] : ['Kauf abgeschlossen', `Erhalten: ${d.name} (${d.rarity})`],
+          item: !d.point && d.name ? { name: d.name, slot: (d.slot ?? null) as Slot | null, rarity: (d.rarity ?? 'common') as Rarity } : undefined,
         });
         return null;
       },

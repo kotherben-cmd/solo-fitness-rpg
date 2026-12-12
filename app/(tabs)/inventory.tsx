@@ -5,6 +5,7 @@ import { SystemWindow } from '../../src/components/SystemWindow';
 import { SystemButton } from '../../src/components/SystemButton';
 import { colors, fonts } from '../../src/theme/colors';
 import { useSession } from '../../src/state/session';
+import { ItemImage } from '../../src/components/ItemImage';
 import { RARITY_COLOR, RARITY_LABEL, SLOT_LABEL, SLOTS } from '../../src/game/loot';
 
 /** Equipment tab: slot overview on top, then every item with equip/unequip. */
@@ -19,7 +20,9 @@ export default function Equipment() {
             const worn = items.find((i) => i.slot === slot && i.equipped);
             return (
               <View key={slot} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.borderDim }}>
-                <Text style={{ width: 84, color: colors.textDim, fontFamily: fonts.body, fontSize: 14 }}>{SLOT_LABEL[slot].toUpperCase()}</Text>
+                <View style={{ width: 64, marginRight: 12 }}>
+                  {worn ? <ItemImage name={worn.name} slot={worn.slot} rarity={worn.rarity} size={64} /> : <View style={{ width: 64, height: 64, borderWidth: 1, borderColor: colors.borderDim, borderStyle: 'dashed', borderRadius: 8, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: colors.textDim, fontSize: 10, fontFamily: fonts.body }}>{SLOT_LABEL[slot].toUpperCase()}</Text></View>}
+                </View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: worn ? RARITY_COLOR[worn.rarity] : colors.textDim, fontFamily: fonts.display, fontSize: 12 }}>{worn ? worn.name : 'leer'}</Text>
                   {worn ? <Text style={{ color: colors.textDim, fontFamily: fonts.body, fontSize: 13 }}>{Object.entries(worn.bonuses).map(([k, v]) => `+${v} ${k}`).join(', ')}</Text> : null}
@@ -35,10 +38,15 @@ export default function Equipment() {
         </SystemWindow>
         {items.map((it) => (
           <SystemWindow key={it.id} title={`${SLOT_LABEL[it.slot]}${it.equipped ? ' · angelegt' : ''}`}>
-            <Text style={{ color: RARITY_COLOR[it.rarity], fontSize: 16, fontFamily: fonts.display }}>{it.name}</Text>
-            <Text style={{ color: colors.textDim, fontFamily: fonts.body, fontSize: 14, marginVertical: 6 }}>
-              {RARITY_LABEL[it.rarity]} · {Object.entries(it.bonuses).map(([k, v]) => `+${v} ${k}`).join(', ')}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <ItemImage name={it.name} slot={it.slot} rarity={it.rarity} size={96} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: RARITY_COLOR[it.rarity], fontSize: 16, fontFamily: fonts.display }}>{it.name}</Text>
+                <Text style={{ color: colors.textDim, fontFamily: fonts.body, fontSize: 14, marginVertical: 6 }}>
+                  {RARITY_LABEL[it.rarity]} · {Object.entries(it.bonuses).map(([k, v]) => `+${v} ${k}`).join(', ')}
+                </Text>
+              </View>
+            </View>
             <View>
               <SystemButton label={it.equipped ? 'Ablegen' : 'Anlegen'} onPress={() => equip(it)} />
             </View>
