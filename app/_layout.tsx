@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { SessionProvider, useSession } from '../src/state/session';
+import { NoticeProvider } from '../src/state/notices';
 import { colors } from '../src/theme/colors';
 
 /** Shows JS errors on screen instead of silently closing the app. */
@@ -45,9 +46,11 @@ function Guard() {
 
 export default function RootLayout() {
   return (
-    <SessionProvider>
-      <StatusBar style="light" />
-      <Guard />
-    </SessionProvider>
+    <NoticeProvider>
+      <SessionProvider>
+        <StatusBar style="light" />
+        <Guard />
+      </SessionProvider>
+    </NoticeProvider>
   );
 }

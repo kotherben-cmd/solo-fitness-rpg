@@ -10,12 +10,13 @@ import { DAILY_QUESTS, useSession } from '../../src/state/session';
 import { getStepsToday } from '../../src/services/steps';
 import { caloriesForSteps } from '../../src/engine/calories';
 import type { ExerciseId } from '../../src/engine/types';
+import { hoursLeftToday, JOB_CHANGE_LEVEL } from '../../src/game/system';
 
 const EXERCISE: Record<string, ExerciseId> = { pushups: 'pushup', squats: 'squat', situps: 'situp' };
 
 export default function Quests() {
   const router = useRouter();
-  const { completedToday, completeQuest, weightKg, kcalToday } = useSession();
+  const { completedToday, completeQuest, weightKg, kcalToday, profile, penaltyToday } = useSession();
   const [err, setErr] = useState<string | null>(null);
   const [steps, setSteps] = useState<number | null>(null);
   const done = DAILY_QUESTS.filter((q) => completedToday.has(q.id)).length;
@@ -45,19 +46,36 @@ export default function Quests() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
-        <SystemWindow title={`Tägliche Quests ${done}/${DAILY_QUESTS.length}`}>
-          <Text style={{ color: colors.text }}>Heute verbrannt: {Math.round(kcalToday + stepKcal)} kcal</Text>
-          <Text style={{ color: colors.textDim, marginTop: 4 }}>
-            Übungen zählen nur bei sauberer Technik. Verpasst du einen ganzen Tag, verlierst du 20 % XP (Penalty Zone).
+        <SystemWindow title="Tägliche Quest: Training zur Stärke">
+          <Text style={{ color: colors.accent, fontWeight: '800', textAlign: 'center', fontSize: 16 }}>
+            ZIEL [{done}/{DAILY_QUESTS.length}]
           </Text>
+          <Text style={{ color: colors.text, marginTop: 6 }}>Heute verbrannt: {Math.round(kcalToday + stepKcal)} kcal</Text>
+          <Text style={{ color: colors.danger, marginTop: 8, fontWeight: '700' }}>
+            WARNUNG: Wird die Quest nicht erledigt, folgt eine Strafe (-20 % XP). Verbleibende Zeit: {hoursLeftToday()} Std.
+          </Text>
+          <Text style={{ color: colors.textDim, marginTop: 4, fontSize: 12 }}>Übungen zählen nur bei sauberer Technik.</Text>
           {err ? <Text style={{ color: colors.danger, marginTop: 8 }}>{err}</Text> : null}
         </SystemWindow>
+        {penaltyToday > 0 ? (
+          <SystemWindow title="[ Strafquest ]">
+            <Text style={{ color: colors.danger }}>Gestern verpasst: -{penaltyToday} XP. Erledige heute alle Quests, um die Strafzone zu verlassen.</Text>
+          </SystemWindow>
+        ) : null}
+        {profile && profile.level >= JOB_CHANGE_LEVEL ? (
+          <SystemWindow title="[ Jobwechsel-Quest ]">
+            <Text style={{ color: colors.gold }}>Du hast Level {JOB_CHANGE_LEVEL} erreicht. Dein Job „Nachtwandler“ ist freigeschaltet.</Text>
+          </SystemWindow>
+        ) : null}
         {DAILY_QUESTS.map((q) => {
           const finished = completedToday.has(q.id);
           const ex = EXERCISE[q.id];
           return (
             <SystemWindow key={q.id} title={q.title} style={finished ? { opacity: 0.5 } : undefined}>
               <Text style={{ color: colors.text }}>{q.description}</Text>
+              <Text style={{ color: finished ? colors.success : colors.accent, fontWeight: '800', marginTop: 4 }}>
+                [{finished ? q.target : q.id === 'steps' ? Math.min(steps ?? 0, q.target) : 0}/{q.target}] {q.unit}
+              </Text>
               <Text style={{ color: colors.textDim, marginVertical: 6 }}>
                 +{q.xp} XP · +{q.statGain} {q.stat}
               </Text>
