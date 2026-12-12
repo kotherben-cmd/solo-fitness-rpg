@@ -1,7 +1,7 @@
 import { Modal, ScrollView, Text, View } from 'react-native';
 import { SystemWindow } from './SystemWindow';
 import { SystemButton } from './SystemButton';
-import { ItemAura } from './ItemAura';
+import { ItemViewer3D } from './ItemViewer3D';
 import { colors, fonts } from '../theme/colors';
 import { Item, RARITY_COLOR, RARITY_LABEL, SLOT_LABEL, STAT_LABEL } from '../game/loot';
 import { itemInfo } from '../game/itemCatalog';
@@ -17,7 +17,7 @@ export function ItemDetail({ item, onClose, onEquip }: { item: Item | null; onCl
           <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
             <SystemWindow title={`[ ${SLOT_LABEL[item.slot]} ]`}>
               <View style={{ alignItems: 'center' }}>
-                <ItemAura name={item.name} slot={item.slot} rarity={item.rarity} size={200} />
+                <View style={{ width: '100%' }}><ItemViewer3D name={item.name} slot={item.slot} rarity={item.rarity} height={290} /></View>
                 <Text style={{ color: RARITY_COLOR[item.rarity], fontFamily: fonts.display, fontSize: 18, textAlign: 'center', marginTop: 8 }}>{info.name}</Text>
                 <Text style={{ color: colors.textDim, fontFamily: fonts.body, fontSize: 14, letterSpacing: 2, marginBottom: 10 }}>{RARITY_LABEL[item.rarity].toUpperCase()}</Text>
               </View>
