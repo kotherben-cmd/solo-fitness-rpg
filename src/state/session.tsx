@@ -44,6 +44,9 @@ type Ctx = {
   penaltyToday: number;
   /** consecutive days with at least one finished quest */
   streak: number;
+  /** last 7 days (oldest first): true when at least one quest was finished */
+  weekDays: boolean[];
+  totalQuests: number;
   refresh: () => Promise<void>;
   createProfile: (p: { username: string; height_cm: number; birth_year: number; weight_kg: number }) => Promise<string | null>;
   completeQuest: (q: QuestDef, amount?: number, techniqueScore?: number) => Promise<string | null>;
@@ -70,6 +73,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [kcalToday, setKcal] = useState(0);
   const [penaltyToday, setPenalty] = useState(0);
   const [streak, setStreak] = useState(0);
+  const [weekDays, setWeekDays] = useState<boolean[]>([false, false, false, false, false, false, false]);
+  const [totalQuests, setTotalQuests] = useState(0);
   const { notify } = useNotices();
   const notifyRef = useRef(notify);
   notifyRef.current = notify;
@@ -113,6 +118,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       cursor = new Date(cursor.getTime() - 86400000);
     }
     setStreak(run);
+    setTotalQuests((hist ?? []).length);
+    setWeekDays(Array.from({ length: 7 }, (_, i) => days.has(local(new Date(today.getTime() - (6 - i) * 86400000)))));
 
     // Penalty Zone is evaluated on the server (once per day, 20% XP when yesterday had no quest).
     const { data: lost } = await supabase.rpc('daily_check', { p_today_start: today.toISOString(), p_today: dayKey(new Date(today.getTime() - today.getTimezoneOffset() * 60000)) });
@@ -171,6 +178,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       kcalToday,
       penaltyToday,
       streak,
+      weekDays,
+      totalQuests,
       refresh: async () => {
         await load(session);
       },
@@ -248,7 +257,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         return null;
       },
     };
-  }, [ready, session, profile, completedToday, weights, items, kcalToday, penaltyToday, streak, load]);
+  }, [ready, session, profile, completedToday, weights, items, kcalToday, penaltyToday, streak, weekDays, totalQuests, load]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

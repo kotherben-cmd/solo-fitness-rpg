@@ -22,7 +22,7 @@ const STATS: [StatKey, string][] = [
 
 export default function Status() {
   const router = useRouter();
-  const { profile, effective, items, kcalToday, penaltyToday, completedToday, spendPoint, streak } = useSession();
+  const { profile, effective, items, kcalToday, penaltyToday, completedToday, spendPoint, streak, weekDays, totalQuests } = useSession();
   const [err, setErr] = useState<string | null>(null);
   if (!profile) return null;
   const need = xpForNextLevel(profile.level);
@@ -86,6 +86,40 @@ export default function Status() {
           ))}
           {points > 0 ? <Text style={{ color: colors.gold, textAlign: 'center' }}>Du hast {points} freie Statuspunkte zum Verteilen.</Text> : null}
           {err ? <Text style={{ color: colors.danger, marginTop: 6 }}>{err}</Text> : null}
+        </SystemWindow>
+        <SystemWindow title="Diese Woche">
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            {weekDays.map((on, i) => {
+              const d = new Date(Date.now() - (6 - i) * 86400000);
+              return (
+                <View key={i} style={{ alignItems: 'center', gap: 6 }}>
+                  <View style={{ width: 34, height: 34, borderWidth: 1.5, borderColor: on ? colors.success : colors.borderDim, backgroundColor: on ? 'rgba(46,230,166,0.18)' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ color: on ? colors.success : colors.textDim, fontFamily: fonts.display, fontSize: 12 }}>{on ? '✓' : ''}</Text>
+                  </View>
+                  <Text style={{ color: colors.textDim, fontFamily: fonts.body, fontSize: 12 }}>{['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()]}</Text>
+                </View>
+              );
+            })}
+          </View>
+        </SystemWindow>
+        <SystemWindow title="Erfolge">
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+            {[
+              { name: 'Erste Quest', on: totalQuests > 0 },
+              { name: '3 Tage Serie', on: streak >= 3 },
+              { name: '7 Tage Serie', on: streak >= 7 },
+              { name: 'Level 5', on: profile.level >= 5 },
+              { name: 'Level 10', on: profile.level >= 10 },
+              { name: 'Sammler (5 Items)', on: items.length >= 5 },
+            ].map((a) => (
+              <View key={a.name} style={{ width: '30%', alignItems: 'center', opacity: a.on ? 1 : 0.35, gap: 4 }}>
+                <Svg width={40} height={44} viewBox="0 0 40 44">
+                  <Polygon points="20,2 37,11 37,33 20,42 3,33 3,11" fill={a.on ? 'rgba(255,200,87,0.15)' : 'none'} stroke={a.on ? colors.gold : colors.borderDim} strokeWidth={2} strokeLinejoin="round" />
+                </Svg>
+                <Text style={{ color: a.on ? colors.gold : colors.textDim, fontFamily: fonts.body, fontSize: 12, textAlign: 'center' }}>{a.name}</Text>
+              </View>
+            ))}
+          </View>
         </SystemWindow>
         <SystemWindow title="Skills">
           {SKILLS.map((s) => {

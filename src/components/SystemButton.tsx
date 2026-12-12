@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { colors, fonts } from '../theme/colors';
 
 type Props = { label: string; onPress: () => void; disabled?: boolean };
@@ -6,9 +7,12 @@ type Props = { label: string; onPress: () => void; disabled?: boolean };
 export function SystemButton({ label, onPress, disabled }: Props) {
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        onPress();
+      }}
       disabled={disabled}
-      style={({ pressed }) => [styles.btn, pressed && styles.pressed, disabled && styles.disabled]}
+      style={({ pressed }) => [styles.btn, pressed && styles.pressed, disabled && styles.disabled, pressed && { transform: [{ scale: 0.98 }] }]}
     >
       <Text style={styles.text}>{label.toUpperCase()}</Text>
     </Pressable>
