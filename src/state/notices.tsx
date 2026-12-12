@@ -62,7 +62,7 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
 export const useNotices = () => useContext(NoticeContext);
 
 const styles = StyleSheet.create({
-  burstWrap: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  burstWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   burst: { width: 440, height: 440 },
   backdrop: { flex: 1, backgroundColor: 'rgba(2,4,14,0.78)', justifyContent: 'center', padding: 24 },
 });
