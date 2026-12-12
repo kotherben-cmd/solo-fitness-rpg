@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build
+  cancel-in-progress: true
+
 env:
   EXPO_PUBLIC_SUPABASE_URL: https://fpmhgjkciiipmiikthtt.supabase.co
   EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_Gj3kLfWDDcZJi153pA-DTw_4t-By1GV
@@ -55,11 +59,14 @@ jobs:
           api-level: 34
           arch: x86_64
           script: ./ci/smoke.sh | tee smoke.log
-      - uses: actions/upload-artifact@v4
+      - name: Emulator-Screenshots als Release bereitstellen
         if: always()
-        with:
-          name: smoke-log
-          path: smoke.log
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete emulator-screenshots --yes --cleanup-tag --repo "$GITHUB_REPOSITORY" || true
+          gh release create emulator-screenshots shot-1.png shot-2.png smoke.log --repo "$GITHUB_REPOSITORY" \
+            --title "Emulator-Screenshots" --notes "Screenshots der App im Test-Emulator, Commit ${GITHUB_SHA::7}."
 
   release:
     needs: apk
