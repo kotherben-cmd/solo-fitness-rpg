@@ -9,10 +9,10 @@ export function StatBar({ label, value, max, color = colors.accent }: Props) {
     <View style={styles.row}>
       <View style={styles.labels}>
         <Text style={styles.label}>{label}</Text>
-        <Text style={styles.value}>{value}</Text>
+        <Text style={styles.value}>{Math.round(pct * 100)}%</Text>
       </View>
       <View style={styles.track}>
-        <View style={[styles.fill, { width: `${pct * 100}%`, backgroundColor: color }]} />
+        <View style={[styles.fill, { width: `${pct * 100}%`, backgroundColor: color, shadowColor: color }]} />
       </View>
     </View>
   );
@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
   row: { marginBottom: 12 },
   labels: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
   label: { color: colors.textDim, fontSize: 12, letterSpacing: 1 },
-  value: { color: colors.text, fontSize: 12, fontWeight: '700' },
-  track: { height: 6, backgroundColor: colors.borderDim, borderRadius: 3, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 3 },
+  value: { color: colors.accent, fontSize: 12, fontWeight: '800' },
+  track: { height: 8, backgroundColor: 'rgba(47,208,255,0.12)', borderColor: colors.borderDim, borderWidth: 1, overflow: 'hidden' },
+  fill: { height: '100%', shadowOpacity: 1, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
 });

@@ -16,8 +16,19 @@ export function SystemButton({ label, onPress, disabled }: Props) {
 }
 
 const styles = StyleSheet.create({
-  btn: { borderColor: colors.border, borderWidth: 1, paddingVertical: 12, alignItems: 'center', borderRadius: 4 },
-  pressed: { backgroundColor: colors.borderDim },
+  btn: {
+    borderColor: colors.border,
+    borderWidth: 1.5,
+    paddingVertical: 13,
+    alignItems: 'center',
+    backgroundColor: 'rgba(47,208,255,0.08)',
+    shadowColor: colors.glow,
+    shadowOpacity: 0.8,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 6,
+  },
+  pressed: { backgroundColor: 'rgba(47,208,255,0.25)' },
   disabled: { opacity: 0.4 },
-  text: { color: colors.accent, letterSpacing: 2, fontWeight: '700' },
+  text: { color: colors.accent, letterSpacing: 3, fontWeight: '800' },
 });
