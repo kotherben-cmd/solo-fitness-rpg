@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { Model3D } from '../src/components/ItemViewer3D';
 import { SystemWindow } from '../src/components/SystemWindow';
 import { SystemButton } from '../src/components/SystemButton';
 import { StatBar } from '../src/components/StatBar';
@@ -172,6 +173,7 @@ export default function Dungeon() {
     <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }} keyboardShouldPersistTaps="handled">
         <SystemWindow title={`${gate.rank}-Rang ${rift ? 'Riss' : 'Tor'}`}>
+          <Model3D modelKey="portal" color={colors.rank[gate.rank as keyof typeof colors.rank] ?? '#5CE1FF'} tier={Math.min(4, ['E', 'D', 'C', 'B', 'A', 'S'].indexOf(gate.rank as string) + 1)} height={190} />
           <Text style={{ color: colors.text, fontSize: 20, fontFamily: fonts.display }}>{gate.name}</Text>
           <Text style={{ color: colors.textDim, marginTop: 4, fontFamily: fonts.body, fontSize: 15 }}>
             Empfohlen ab Level {MIN_LEVEL[gate.rank]} · {gate.xp} XP, Gold und Beute · {waves.length - 1} Wellen + Boss

@@ -10,6 +10,7 @@ import { colors, fonts } from '../../src/theme/colors';
 import { WeightChart } from '../../src/components/WeightChart';
 import { Consistency, Segmented, SectionLabel, StatTile, WeekChart } from '../../src/components/Analytics';
 import { useSession } from '../../src/state/session';
+import { Model3D } from '../../src/components/ItemViewer3D';
 import { xpForNextLevel, Rank } from '../../src/game/levels';
 import { DAILY_QUESTS } from '../../src/game/quests';
 import { jobFor, titleFor, SKILLS, vitalsFor } from '../../src/game/system';
@@ -48,6 +49,9 @@ export default function Status() {
         <Segmented options={['Übersicht', 'Fortschritt', 'Stats']} value={tab} onChange={setTab} />
         {tab === 0 ? (
           <>
+            <SystemWindow title={`${profile.rank}-Rang · Level ${profile.level}`}>
+              <Model3D modelKey={`rank_${profile.rank}`} color={colors.rank[profile.rank as Rank] ?? '#8A94A6'} tier={['E', 'D', 'C', 'B', 'A', 'S'].indexOf(profile.rank as string) >= 4 ? 4 : Math.max(0, ['E', 'D', 'C', 'B', 'A', 'S'].indexOf(profile.rank as string))} height={200} />
+            </SystemWindow>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
               <StatTile icon="bolt" label="LEVEL" value={profile.level} accent="#2F7BFF" width={tileW} />
               <StatTile icon="medal" label="RANG" value={`${profile.rank}-Rang`} accent={colors.rank[profile.rank as Rank] ?? '#8A94A6'} width={tileW} small />

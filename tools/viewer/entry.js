@@ -100,6 +100,7 @@ window.startViewer = function (key, slot, hex, tier) {
       if (tier >= 5) { hsl.setHSL(0.82 + Math.sin(t * 0.5) * 0.12, 0.9, 0.55); ctx.glow.emissive.copy(hsl); ctx.glow.color.copy(hsl).multiplyScalar(0.8); under.color.copy(hsl); }
       rim.intensity = 3000 * (0.85 + 0.3 * Math.sin(t * 2));
       if (runeRing) runeRing.rotation.z = t * 0.5;
+      if (!reduce) model.traverse((o) => { if (o.userData.spin) o.rotation.z += o.userData.spin * 0.016; if (o.userData.pulse) o.scale.setScalar(1 + Math.sin(t * 3) * 0.12); });
       edge.material.emissiveIntensity = 1.4 * pulse;
       if (pts) {
         const a = pts.geometry.attributes.position;

@@ -2,6 +2,7 @@ import { ReactNode, useState } from 'react';
 import { LayoutChangeEvent, Pressable, Text, View } from 'react-native';
 import Svg, { Defs, G, Line, LinearGradient, Path, Polygon, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { colors, fonts } from '../theme/colors';
+import { Tilt } from './Tilt';
 
 const CUT = 12;
 /** Cut-corner tile frame with a coloured accent on two corners (like the reference). */
@@ -10,9 +11,10 @@ function Frame({ w, h, accent, children }: { w: number; h: number; accent: strin
   return (
     <Svg width={w} height={h} style={{ position: 'absolute' }} pointerEvents="none">
       <Defs>
-        <LinearGradient id="tf" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#0F1C46" stopOpacity="0.92" /><Stop offset="1" stopColor="#081030" stopOpacity="0.92" /></LinearGradient>
+        <LinearGradient id="tf" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#1A3C86" stopOpacity="0.92" /><Stop offset="0.4" stopColor="#0E2158" stopOpacity="0.92" /><Stop offset="1" stopColor="#050C2A" stopOpacity="0.95" /></LinearGradient>
       </Defs>
-      <Polygon points={pts} fill="url(#tf)" stroke={colors.borderDim} strokeWidth={1.2} />
+      <Polygon points={pts} fill="url(#tf)" stroke="#2A6FC0" strokeOpacity={0.8} strokeWidth={1.2} strokeLinejoin="round" />
+      <Line x1={CUT + 4} y1={2} x2={w - CUT - 4} y2={2} stroke="#E6FBFF" strokeOpacity={0.45} strokeWidth={1.1} strokeLinecap="round" />
       <Path d={`M${w - CUT - 18},1 L${w - CUT},1 L${w - 1},${CUT} L${w - 1},${CUT + 16}`} fill="none" stroke={accent} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" />
       <Path d={`M1,${h - CUT - 16} L1,${h - CUT} L${CUT},${h - 1} L${CUT + 18},${h - 1}`} fill="none" stroke={accent} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" />
       {children}
@@ -33,6 +35,7 @@ const ICONS: Record<string, string> = {
 export function StatTile({ icon, label, value, accent, width, small }: { icon: keyof typeof ICONS; label: string; value: string | number; accent: string; width: number; small?: boolean }) {
   const h = 68;
   return (
+    <Tilt style={{ width, height: h }} max={9}>
     <View style={{ width, height: h, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 }}>
       <Frame w={width} h={h} accent={accent} />
       <View style={{ width: 34, height: 34, borderRadius: 9, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' }}>
@@ -41,6 +44,7 @@ export function StatTile({ icon, label, value, accent, width, small }: { icon: k
       <Text style={{ marginLeft: 10, color: colors.textDim, fontFamily: fonts.body, fontSize: 13, letterSpacing: 2 }}>{label}</Text>
       <Text style={{ flex: 1, textAlign: 'right', color: '#fff', fontFamily: fonts.display, fontSize: small ? 15 : 20 }}>{value}</Text>
     </View>
+    </Tilt>
   );
 }
 

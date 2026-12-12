@@ -180,13 +180,47 @@ function crate(c, lvl) {
 }
 function scroll(c) { return G(mesh(cyl(7, 7, 34), c.bone, [0, 0, 0], [0, 0, PI / 2]), mesh(cyl(8.5, 8.5, 3), c.gold, [-18, 0, 0], [0, 0, PI / 2]), mesh(cyl(8.5, 8.5, 3), c.gold, [18, 0, 0], [0, 0, PI / 2]), mesh(sph(5), c.glow, [0, 0, 7.5]), mesh(box(2, 10, 1), c.dark, [0, 0, 12], [0, 0, 0]), mesh(box(10, 2, 1), c.dark, [0, 0, 12])); }
 
+
+// ---------------- rank emblem and portal ----------------
+function letterTex(ch, hex) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d');
+  x.font = '900 190px Orbitron, Rajdhani, Arial Black, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.shadowColor = hex; x.shadowBlur = 26; x.fillStyle = '#ffffff'; x.fillText(ch, 128, 138);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function emblem(c, letter) {
+  const hexa = []; for (let i = 0; i < 6; i++) { const a = (i / 6) * PI * 2 + PI / 6; hexa.push([Math.cos(a) * 28, Math.sin(a) * 28]); }
+  const inner = []; for (let i = 0; i < 6; i++) { const a = (i / 6) * PI * 2 + PI / 6; inner.push([Math.cos(a) * 21, Math.sin(a) * 21]); }
+  const wing = (s) => mesh(ext(poly([[0, 0], [14, 6], [30, 22], [24, 6], [38, 8], [26, -4], [34, -14], [14, -8]]), 2.4, 0.6), c.steel, [s * 26, 0, -2], [0, 0, 0], [s, 1, 1]);
+  const tex = letterTex(letter, '#' + c.accent.getHexString());
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), new THREE.MeshBasicMaterial({ map: tex, transparent: true, color: c.accent.clone().lerp(new THREE.Color(0xffffff), 0.55), depthWrite: false, toneMapped: false }));
+  face.position.z = 7.1;
+  return G(
+    mesh(ext(poly(hexa), 6, 2.2), c.gold), mesh(ext(poly(inner), 3, 1), c.dark, [0, 0, 4.6]),
+    mesh(tor(26, 1.3), c.glow, [0, 0, 7.4], [0, 0, 0]), wing(1), wing(-1), face,
+    mesh(new THREE.OctahedronGeometry(3.4), c.glow, [0, 33, 2], [0, 0, 0], [1, 1.5, 0.6]),
+  );
+}
+function portal(c) {
+  const ticks = []; for (let i = 0; i < 16; i++) { const a = (i / 16) * PI * 2; ticks.push(mesh(box(2.6, 5, 3), c.glow, [Math.cos(a) * 34, Math.sin(a) * 34, 0], [0, 0, a + PI / 2])); }
+  const disc = (r, op, spin, z) => { const m = mesh(new THREE.RingGeometry(r * 0.35, r, 48, 1), new THREE.MeshBasicMaterial({ color: c.accent, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }), [0, 0, z]); m.userData.spin = spin; return m; };
+  const swirl = []; for (let k = 0; k < 5; k++) { const arm = mesh(new THREE.TorusGeometry(10 + k * 4.5, 1.1, 8, 40, PI * 1.25), c.glass, [0, 0, -0.5 - k * 0.4], [0, 0, k * 1.3]); arm.userData.spin = (k % 2 ? 1 : -1) * (0.5 + k * 0.25); swirl.push(arm); }
+  const core = mesh(sph(6), c.glow, [0, 0, 0], [0, 0, 0], [1, 1, 0.6]); core.userData.pulse = 1;
+  return G(
+    mesh(tor(34, 5.2), c.steel2), mesh(tor(34, 5.4, PI * 2), c.dark, [0, 0, 0], [0, 0, 0], [1, 1, 0.45]), ...ticks,
+    mesh(tor(28, 0.9), c.glow, [0, 0, 1]), mesh(box(14, 10, 8), c.dark, [0, -40, 0]), mesh(box(10, 3, 9), c.gold, [0, -36.5, 0]),
+    mesh(cone(4, 14, 4), c.steel, [-26, 40, 0]), mesh(cone(4, 14, 4), c.steel, [26, 40, 0]),
+    disc(30, 0.28, 0.4, -1), ...swirl, core,
+  );
+}
+
 const BUILD = {
   Schattenklinge: sword, Frostzahn: fang, Donnerfaust: mace, Glutspeer: spear, Nachtsichel: scythe,
   Aschenpanzer: armorAsh, 'Wolfsfell-Harnisch': armorWolf, Runenwams: armorRune, Eisenhaut: armorIron, Mondgewand: armorMoon,
   Falkenhelm: helmFalcon, Schaedelreif: helmSkull, Dunkelkrone: helmCrown, Sturmhaube: helmStorm, Waechtermaske: helmMask,
   Windlaeufer: bootWind, Staubtreter: bootDust, Schattenschritt: bootShadow, Felsstampfer: bootRock, Nebelsohlen: bootMist,
   'Siegel der Glut': ringGlut, 'Band der Ausdauer': ringEndure, 'Ring des Waechters': ringGuard, 'Mondstein-Reif': ringMoon, Runenband: ringRune,
-  crate_e: (c) => crate(c, 1), crate_d: (c) => crate(c, 2), crate_c: (c) => crate(c, 3), point: scroll,
+  crate_e: (c) => crate(c, 1), crate_d: (c) => crate(c, 2), crate_c: (c) => crate(c, 3), point: scroll, portal, rank_E: (c) => emblem(c, 'E'), rank_D: (c) => emblem(c, 'D'), rank_C: (c) => emblem(c, 'C'), rank_B: (c) => emblem(c, 'B'), rank_A: (c) => emblem(c, 'A'), rank_S: (c) => emblem(c, 'S'),
 };
 const FALLBACK = { weapon: 'Schattenklinge', armor: 'Eisenhaut', helmet: 'Dunkelkrone', boots: 'Staubtreter', ring: 'Mondstein-Reif' };
 const TILT = { weapon: [0, 0, -0.32], armor: [0.08, 0, 0], helmet: [0.1, 0, 0], boots: [0, 0, 0], ring: [0, 0, 0] };
