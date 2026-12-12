@@ -24,3 +24,10 @@
 - [ ] Pose-Erkennung auf mindestens 3 Geräten (Samsung, Pixel, iPhone), verschiedene Lichtverhältnisse
 - [ ] Schwellwerte in `src/engine/repCounter.ts` mit echten Aufnahmen kalibrieren
 - [ ] Zwei Konten: Freundschaft, Rangliste, Raid-Party
+
+## Item-Namen vor dem Store-Release pruefen
+Alle angezeigten Item-Namen und Geschichten stehen zentral in `src/game/itemCatalog.ts`
+(Feld `name`/`lore`). Einige Namen lehnen sich an den Anime an (z. B. "Kasakas Giftzahn",
+"Ritterkiller", "Dolch des Dämonenkönigs"). Vor einer Veroeffentlichung in App Store / Play Store
+diese Namen dort durch eigene ersetzen; die Schluessel links bleiben unveraendert (DB-Namen),
+ebenso im Vorschau-Artefakt (`Main.dc.html`, Konstante `ITEM_CATALOG`). Bilder und Texte sind eigene Arbeiten.

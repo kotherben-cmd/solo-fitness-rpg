@@ -8,6 +8,7 @@ export type Bonuses = Partial<Record<StatKey, number>>;
 export type ItemDraft = { name: string; slot: Slot; rarity: Rarity; bonuses: Bonuses };
 export type Item = ItemDraft & { id: number; equipped: boolean };
 
+export const STAT_LABEL: Record<StatKey, string> = { strength: 'Stärke', endurance: 'Ausdauer', agility: 'Agilität', vitality: 'Vitalität' };
 export const SLOTS: Slot[] = ['weapon', 'armor', 'helmet', 'boots', 'ring'];
 export const SLOT_LABEL: Record<Slot, string> = { weapon: 'Waffe', armor: 'Rüstung', helmet: 'Helm', boots: 'Stiefel', ring: 'Ring' };
 export const RARITY_LABEL: Record<Rarity, string> = { common: 'Gewöhnlich', uncommon: 'Ungewöhnlich', rare: 'Selten', epic: 'Episch', legendary: 'Legendär' };
