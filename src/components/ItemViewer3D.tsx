@@ -1,20 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
-import { itemSvg } from '../game/itemArt';
+import { normKey } from '../game/itemCatalog';
 import { VIEWER_JS } from '../game/itemViewerBundle';
 import { RARITIES, Rarity, RARITY_COLOR, Slot } from '../game/loot';
 import { ItemAura } from './ItemAura';
 import { colors, fonts } from '../theme/colors';
 
-/** Real-time 3D view (three.js in a WebView): the item's artwork is extruded into a bevelled metal model with rarity-coloured
- *  glow, drag to rotate. Falls back to the animated 2D picture if WebGL is unavailable. */
+/** Real-time 3D view (three.js in a WebView): a hand-modelled PBR item on a glowing plinth with bloom and rarity particles, drag to rotate. Falls back to the animated 2D picture if WebGL is unavailable. */
 export function ItemViewer3D({ name, slot, rarity, height = 280 }: { name: string; slot: Slot | null; rarity: Rarity; height?: number }) {
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const html = useMemo(() => {
-    const svg = itemSvg(name, slot, rarity, false);
-    return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:transparent;overflow:hidden;touch-action:none"><canvas id="c" style="width:100vw;height:100vh;display:block"></canvas><script>${VIEWER_JS}</script><script>startViewer(${JSON.stringify(svg)},${JSON.stringify(RARITY_COLOR[rarity])},${RARITIES.indexOf(rarity)});</script></body></html>`;
+        return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:transparent;overflow:hidden;touch-action:none"><canvas id="c" style="width:100vw;height:100vh;display:block"></canvas><script>${VIEWER_JS}</script><script>startViewer(${JSON.stringify(normKey(name))},${JSON.stringify(slot)},${JSON.stringify(RARITY_COLOR[rarity])},${RARITIES.indexOf(rarity)});</script></body></html>`;
   }, [name, slot, rarity]);
   useEffect(() => {
     const t = setTimeout(() => { if (!ready) setFailed(true); }, 9000);
