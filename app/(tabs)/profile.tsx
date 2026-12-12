@@ -1,3 +1,4 @@
+import { isMuted, setMuted } from '../../src/lib/sound';
 import { useEffect, useState } from 'react';
 import { Alert, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,6 +18,7 @@ const WEEK_MS = 7 * 24 * 3600 * 1000;
 export default function Profile() {
   const router = useRouter();
   const { profile, weights, weightKg, addWeight, signOut, deleteAccount } = useSession();
+  const [soundOn, setSoundOn] = useState(!isMuted());
   const [input, setInput] = useState('');
   const [err, setErr] = useState<string | null>(null);
   const [ignoreDistance, setIgnoreDistance] = useState(false);
@@ -76,6 +78,13 @@ export default function Profile() {
           </View>
         </SystemWindow>
         <SystemButton label="Datenschutz und Daten" onPress={() => router.push('/privacy')} />
+        <SystemButton
+          label={soundOn ? 'Sound: an' : 'Sound: aus'}
+          onPress={async () => {
+            await setMuted(soundOn);
+            setSoundOn(!soundOn);
+          }}
+        />
         <SystemButton label="Abmelden" onPress={signOut} />
         <SystemButton label="Konto löschen" onPress={confirmDelete} />
       </ScrollView>

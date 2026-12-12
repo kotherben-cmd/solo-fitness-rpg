@@ -49,7 +49,8 @@ export default function Status() {
               <Text style={{ color: colors.textDim, fontSize: 13, fontFamily: fonts.body }}>NAME: {profile.username.toUpperCase()}</Text>
               <Text style={{ color: colors.textDim, fontSize: 13, fontFamily: fonts.body }}>TITEL: {titleFor(profile.level).toUpperCase()}</Text>
               <Text style={{ color: colors.textDim, fontSize: 13, fontFamily: fonts.body }}>JOB: {jobFor(profile.level).toUpperCase()}</Text>
-              <Text style={{ color: colors.gold, fontSize: 13, fontFamily: fonts.body, marginTop: 2 }}>SERIE: {streak} {streak === 1 ? 'TAG' : 'TAGE'}</Text>
+              <Text style={{ color: colors.gold, fontSize: 13, fontFamily: fonts.body, marginTop: 2 }}>GOLD: {profile.gold ?? 0}</Text>
+              <Text style={{ color: colors.gold, fontSize: 13, fontFamily: fonts.body }}>SERIE: {streak} {streak === 1 ? 'TAG' : 'TAGE'}</Text>
             </View>
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 14 }}>
@@ -134,6 +135,7 @@ export default function Status() {
             );
           })}
         </SystemWindow>
+        <SystemButton label="Nachtmarkt" onPress={() => router.push('/market')} />
         <SystemButton label={`Inventar (${items.length}, ${items.filter((i) => i.equipped).length} angelegt)`} onPress={() => router.push('/inventory')} />
       </ScrollView>
     </SafeAreaView>

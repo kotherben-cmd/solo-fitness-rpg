@@ -24,7 +24,10 @@ export type Profile = {
   created_at: string;
   last_penalty_on: string | null;
   stat_points: number;
+  gold: number;
 };
+
+export type Weekly = { quests: number; days: number; dungeons: number; claimed: string[] };
 
 export type WeightLog = { id: number; weight_kg: number; logged_at: string };
 
@@ -54,6 +57,9 @@ type Ctx = {
   claimDungeon: (gateId: string, rank: string, score: number, partyId: string | null) => Promise<{ error?: string; drop?: ItemDraft & { xp: number } }>;
   equip: (item: Item) => Promise<string | null>;
   spendPoint: (stat: StatKey) => Promise<string | null>;
+  weekly: Weekly | null;
+  buy: (offer: string) => Promise<string | null>;
+  claimWeekly: (mission: string) => Promise<string | null>;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<string | null>;
 };
@@ -75,6 +81,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [streak, setStreak] = useState(0);
   const [weekDays, setWeekDays] = useState<boolean[]>([false, false, false, false, false, false, false]);
   const [totalQuests, setTotalQuests] = useState(0);
+  const [weekly, setWeekly] = useState<Weekly | null>(null);
   const { notify } = useNotices();
   const notifyRef = useRef(notify);
   notifyRef.current = notify;
@@ -120,6 +127,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setStreak(run);
     setTotalQuests((hist ?? []).length);
     setWeekDays(Array.from({ length: 7 }, (_, i) => days.has(local(new Date(today.getTime() - (6 - i) * 86400000)))));
+
+    const { data: wk } = await supabase.rpc('weekly_status');
+    if (wk) setWeekly(wk as Weekly);
 
     // Penalty Zone is evaluated on the server (once per day, 20% XP when yesterday had no quest).
     const { data: lost } = await supabase.rpc('daily_check', { p_today_start: today.toISOString(), p_today: dayKey(new Date(today.getTime() - today.getTimezoneOffset() * 60000)) });
@@ -242,6 +252,30 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         await load(session);
         return error ? error.message : null;
       },
+      weekly,
+      buy: async (offer) => {
+        const { data, error } = await supabase.rpc('buy_item', { p_item: offer });
+        await load(session);
+        if (error) return error.message;
+        const d = data as { point?: boolean; name?: string; rarity?: string };
+        notifyRef.current({
+          title: '[ Nachtmarkt ]',
+          tone: 'reward',
+          lines: d.point ? ['Statuspunkt-Rolle gekauft', 'Du hast 1 freien Statuspunkt erhalten.'] : ['Kauf abgeschlossen', `Erhalten: ${d.name} (${d.rarity})`],
+        });
+        return null;
+      },
+      claimWeekly: async (mission) => {
+        const { data, error } = await supabase.rpc('claim_weekly', { p_mission: mission });
+        const after = await load(session);
+        if (error) return error.message;
+        const d = data as { xp: number; gold: number };
+        notifyRef.current({ title: '[ Wochenmission ]', tone: 'reward', lines: ['Wochenmission abgeschlossen!', `Belohnung: +${d.xp} XP, +${d.gold} Gold`] });
+        if (after && profile && after.level > profile.level) {
+          notifyRef.current({ title: '[ Level-Up ]', tone: 'reward', lines: [`Level ${after.level} erreicht!`, `Du erhältst ${FREE_POINTS_PER_LEVEL * (after.level - profile.level)} freie Statuspunkte.`] });
+        }
+        return null;
+      },
       spendPoint: async (stat) => {
         const { error } = await supabase.rpc('spend_stat_point', { p_stat: stat });
         await load(session);
@@ -257,7 +291,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         return null;
       },
     };
-  }, [ready, session, profile, completedToday, weights, items, kcalToday, penaltyToday, streak, weekDays, totalQuests, load]);
+  }, [ready, session, profile, completedToday, weights, items, kcalToday, penaltyToday, streak, weekDays, totalQuests, weekly, load]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

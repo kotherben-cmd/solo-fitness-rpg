@@ -5,7 +5,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { SystemWindow } from '../../src/components/SystemWindow';
 import { SystemButton } from '../../src/components/SystemButton';
 import { StatBar } from '../../src/components/StatBar';
-import { colors } from '../../src/theme/colors';
+import { colors, fonts } from '../../src/theme/colors';
 import { DAILY_QUESTS, useSession } from '../../src/state/session';
 import { getStepsToday } from '../../src/services/steps';
 import { caloriesForSteps } from '../../src/engine/calories';
@@ -16,7 +16,7 @@ const EXERCISE: Record<string, ExerciseId> = { pushups: 'pushup', squats: 'squat
 
 export default function Quests() {
   const router = useRouter();
-  const { completedToday, completeQuest, weightKg, kcalToday, profile, penaltyToday } = useSession();
+  const { completedToday, completeQuest, weightKg, kcalToday, profile, penaltyToday, weekly, claimWeekly } = useSession();
   const [err, setErr] = useState<string | null>(null);
   const [steps, setSteps] = useState<number | null>(null);
   const done = DAILY_QUESTS.filter((q) => completedToday.has(q.id)).length;
@@ -67,6 +67,23 @@ export default function Quests() {
             <Text style={{ color: colors.gold }}>Du hast Level {JOB_CHANGE_LEVEL} erreicht. Dein Job „Nachtwandler“ ist freigeschaltet.</Text>
           </SystemWindow>
         ) : null}
+        <SystemWindow title="Wochenmissionen">
+          {[
+            { id: 'w_quests', name: '15 Quests in dieser Woche', have: weekly?.quests ?? 0, need: 15, reward: '+200 XP, +100 Gold' },
+            { id: 'w_days', name: 'An 5 verschiedenen Tagen trainieren', have: weekly?.days ?? 0, need: 5, reward: '+150 XP, +80 Gold' },
+            { id: 'w_dungeons', name: '3 Dungeons bezwingen', have: weekly?.dungeons ?? 0, need: 3, reward: '+250 XP, +120 Gold' },
+          ].map((m) => {
+            const claimed = weekly?.claimed?.includes(m.id) ?? false;
+            const ready = m.have >= m.need && !claimed;
+            return (
+              <View key={m.id} style={{ marginBottom: 12 }}>
+                <StatBar label={`${m.name} [${Math.min(m.have, m.need)}/${m.need}]`} value={Math.min(m.have, m.need)} max={m.need} color={claimed ? colors.success : colors.accent} />
+                <Text style={{ color: colors.gold, fontFamily: fonts.body, fontSize: 13, marginBottom: 6 }}>{m.reward}</Text>
+                <SystemButton label={claimed ? 'Abgeholt' : ready ? 'Belohnung abholen' : 'Noch nicht geschafft'} disabled={!ready} onPress={async () => setErr(await claimWeekly(m.id))} />
+              </View>
+            );
+          })}
+        </SystemWindow>
         {DAILY_QUESTS.map((q) => {
           const finished = completedToday.has(q.id);
           const ex = EXERCISE[q.id];

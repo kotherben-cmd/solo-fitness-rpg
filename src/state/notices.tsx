@@ -5,6 +5,7 @@ import { SystemWindow } from '../components/SystemWindow';
 import { SystemButton } from '../components/SystemButton';
 import LottieView from 'lottie-react-native';
 import { colors, fonts } from '../theme/colors';
+import { playSound } from '../lib/sound';
 
 export type Notice = { title?: string; lines: string[]; tone?: 'info' | 'warn' | 'reward' };
 type Ctx = { notify: (n: Notice) => void };
@@ -28,6 +29,7 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
       Animated.spring(scale, { toValue: 1, friction: 6, useNativeDriver: true }),
       Animated.timing(opacity, { toValue: 1, duration: 180, useNativeDriver: true }),
     ]).start();
+    playSound(current.tone === 'warn' ? 'warn' : (current.title ?? '').toUpperCase().includes('LEVEL') ? 'levelup' : current.tone === 'reward' ? 'reward' : 'notify');
     Haptics.notificationAsync(current.tone === 'warn' ? Haptics.NotificationFeedbackType.Warning : Haptics.NotificationFeedbackType.Success).catch(() => {});
   }, [current, scale, opacity]);
 
